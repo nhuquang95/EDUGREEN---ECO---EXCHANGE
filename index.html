@@ -823,7 +823,9 @@
                         <i class="fa-brands fa-android text-eco-600 text-sm"></i> Trên điện thoại Android (Chrome):
                     </div>
                     <p class="text-[11px] text-slate-600 leading-relaxed">
-                        Mở link trang web trên Chrome $\rightarrow$ chạm nút menu <strong>⋮</strong> ở góc trên bên phải $\rightarrow$ chọn <strong>Thêm vào màn hình chính</strong> hoặc <strong>Cài đặt ứng dụng</strong>.
+                        Mở link trang web trên Chrome $
+ightarrow$ chạm nút menu <strong>⋮</strong> ở góc trên bên phải $
+ightarrow$ chọn <strong>Thêm vào màn hình chính</strong> hoặc <strong>Cài đặt ứng dụng</strong>.
                     </p>
                 </div>
 
@@ -832,7 +834,9 @@
                         <i class="fa-brands fa-apple text-slate-800 text-sm"></i> Trên iPhone / iPad (Safari):
                     </div>
                     <p class="text-[11px] text-slate-600 leading-relaxed">
-                        Mở link trang web bằng <strong>Safari</strong> $\rightarrow$ chạm biểu tượng <strong>Chia sẻ</strong> (mũi tên hướng lên) $\rightarrow$ cuộn xuống chọn <strong>Thêm vào MH chính</strong>.
+                        Mở link trang web bằng <strong>Safari</strong> $
+ightarrow$ chạm biểu tượng <strong>Chia sẻ</strong> (mũi tên hướng lên) $
+ightarrow$ cuộn xuống chọn <strong>Thêm vào MH chính</strong>.
                     </p>
                 </div>
 
@@ -1208,6 +1212,15 @@
         return true;
     }
 
+    function requireAdminPointRecording() {
+        const user = getCurrentUser();
+        if (!user || user.role !== 'admin') {
+            showToast('Học sinh không được ghi nhận điểm! Chỉ Quản trị viên mới được ghi nhận điểm.', 'error');
+            return false;
+        }
+        return true;
+    }
+
     function getInitials(name) {
         const parts = (name || 'EG').trim().split(/\s+/);
         if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
@@ -1503,9 +1516,46 @@
             : `${user.fullName} • ${classLabel}`;
         document.getElementById('header-avatar-initials').innerText = getInitials(user.fullName);
 
-        // Điền sẵn tên người nộp rác ở Trang chủ
+        // Điền sẵn tên người nộp rác ở Trang chủ & khóa ghi nhận điểm với Học sinh
         const studentInput = document.getElementById('home-student-input');
         studentInput.value = user.fullName;
+
+        const wasteForm = document.getElementById('waste-form');
+        let studentPointNotice = document.getElementById('student-point-readonly-notice');
+        if (!studentPointNotice && wasteForm && wasteForm.parentElement) {
+            studentPointNotice = document.createElement('div');
+            studentPointNotice.id = 'student-point-readonly-notice';
+            studentPointNotice.className = 'mb-3 p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 flex items-center gap-2';
+            studentPointNotice.innerHTML = `<i class="fa-solid fa-lock text-slate-500 shrink-0"></i><span><strong>Chỉ xem điểm:</strong> Học sinh không được ghi nhận điểm. Chỉ Quản trị viên mới được ghi nhận điểm.</span>`;
+            wasteForm.parentElement.insertBefore(studentPointNotice, wasteForm);
+        }
+
+        const wasteSubmitBtn = wasteForm ? wasteForm.querySelector('button[type="submit"]') : null;
+        if (!isAdmin) {
+            if (studentPointNotice) studentPointNotice.classList.remove('hidden');
+            if (wasteSubmitBtn) {
+                wasteSubmitBtn.disabled = true;
+                wasteSubmitBtn.className = 'w-full py-3 bg-slate-200 text-slate-500 font-bold text-sm rounded-xl cursor-not-allowed flex items-center justify-center gap-2';
+                wasteSubmitBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Học sinh không được ghi nhận điểm (Chỉ Admin)`;
+            }
+        } else {
+            if (studentPointNotice) studentPointNotice.classList.add('hidden');
+            if (wasteSubmitBtn) {
+                wasteSubmitBtn.disabled = false;
+                wasteSubmitBtn.className = 'w-full py-3 bg-eco-600 hover:bg-eco-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-200 transition flex items-center justify-center gap-2';
+                wasteSubmitBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> Ghi Nhận & Cộng Điểm Cho Lớp`;
+            }
+        }
+
+        const quizClaimBtn = document.getElementById('quiz-claim-btn');
+        if (quizClaimBtn) {
+            if (!isAdmin) {
+                quizClaimBtn.classList.add('hidden');
+                quizClaimBtn.disabled = true;
+            } else {
+                quizClaimBtn.classList.remove('hidden');
+            }
+        }
 
         // Thống kê toàn trường
         const totalPoints = state.classes.reduce((acc, c) => acc + c.points, 0);
@@ -1595,6 +1645,7 @@
 
     function handleWasteSubmit(e) {
         e.preventDefault();
+        if (!requireAdminPointRecording()) return;
         const user = getCurrentUser();
         const isAdmin = user && user.role === 'admin';
         const classId = isAdmin
@@ -1907,9 +1958,9 @@
                 `
                 : isMyClass
                     ? `
-                        <button onclick="goToCollectForMyClass()" class="w-full py-1.5 bg-eco-50 hover:bg-eco-100 text-eco-700 font-bold text-[11px] rounded-lg transition">
-                            <i class="fa-solid fa-recycle mr-1"></i> Ghi nhận nộp rác cho Lớp ${c.name} của bạn
-                        </button>
+                        <div class="w-full py-1 text-center text-[11px] font-semibold text-slate-500 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-lock text-[10px]"></i> Lớp của bạn • Học sinh không được ghi nhận điểm
+                        </div>
                     `
                     : `
                         <div class="w-full py-1 text-center text-[11px] font-semibold text-slate-400 flex items-center justify-center gap-1.5">
@@ -2086,6 +2137,7 @@
     }
 
     function redeemReward(rewardId) {
+        if (!requireAdminPointRecording()) return;
         const user = getCurrentUser();
         const isAdmin = user && user.role === 'admin';
         const targetClassId = isAdmin ? state.activeShopClassId : (user ? user.classId : null);
@@ -2279,6 +2331,7 @@
 
     function claimQuizBonus() {
         if (quizBonusClaimed) return;
+        if (!requireAdminPointRecording()) return;
         const user = getCurrentUser();
         const isAdmin = user && user.role === 'admin';
         const classId = isAdmin
