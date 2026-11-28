@@ -1,92 +1,2309 @@
-<!-- ... existing code ... -->
-                <!-- Nhật ký hoạt động gần đây -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#059669">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="EduGreen">
+    <title>EduGreen - Kinh Tế Tuần Hoàn Học Đường</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font Inter & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- PWA Manifest liên kết động để hỗ trợ biểu tượng SVG/PNG đầy đủ khi cài ra màn hình chính -->
+    <link id="pwa-manifest-link" rel="manifest" href='data:application/manifest+json,{"name":"EduGreen - Kinh Tế Tuần Hoàn Học Đường","short_name":"EduGreen","start_url":".","scope":".","display":"standalone","background_color":"#f0fdf4","theme_color":"#059669","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/2917/2917995.png","sizes":"512x512","type":"image/png"}]}'>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        eco: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --sat: env(safe-area-inset-top, 0px);
+            --sab: env(safe-area-inset-bottom, 0px);
+        }
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background-color: #cbd5e1;
+            min-height: 100dvh;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-text-size-adjust: 100%;
+            user-select: none;
+        }
+        @media (max-width: 640px) {
+            html, body {
+                background-color: #f8fafc;
+            }
+        }
+        .mobile-frame {
+            max-width: 448px;
+            width: 100%;
+            margin: 0 auto;
+            min-height: 100dvh;
+            background-color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.22);
+        }
+        @media (max-width: 640px) {
+            .mobile-frame {
+                max-width: 100%;
+                box-shadow: none;
+            }
+        }
+        /* Chống tự động phóng to trên iOS khi bấm vào ô nhập liệu */
+        @media screen and (max-width: 768px) {
+            input[type="text"],
+            input[type="password"],
+            input[type="number"],
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+        }
+        .pt-safe-top {
+            padding-top: calc(0.75rem + var(--sat));
+        }
+        .pb-safe-nav {
+            padding-bottom: calc(0.375rem + var(--sab));
+        }
+        .pb-safe-main {
+            padding-bottom: calc(6.25rem + var(--sab));
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .view-section { animation: fadeSlide 0.22s ease-out; }
+    </style>
+</head>
+<body>
+
+<div class="mobile-frame">
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" style="top: calc(1rem + var(--sat));" class="fixed left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[416px] pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- ===================================================================== -->
+    <!-- MÀN HÌNH XÁC THỰC (ĐĂNG NHẬP & ĐĂNG KÝ BẢO MẬT PHÂN QUYỀN)            -->
+    <!-- ===================================================================== -->
+    <div id="auth-screen" style="padding-top: calc(1.25rem + var(--sat)); padding-bottom: calc(1.25rem + var(--sab));" class="flex-1 flex flex-col justify-between bg-gradient-to-b from-eco-700 via-eco-600 to-teal-700 px-5 text-white overflow-y-auto no-scrollbar">
+        <!-- Logo, Nút Cài App Điện Thoại & Giới thiệu -->
+        <div class="pt-1 pb-2 text-center relative">
+            <div class="flex items-center justify-between mb-2">
+                <span class="inline-flex items-center gap-1.5 bg-white/15 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide">
+                    <span>EDUGREEN MOBILE</span>
+                    <span class="bg-amber-400 text-slate-900 px-1.5 py-0.2 rounded text-[9px]">LV05</span>
+                </span>
+                <button type="button" onclick="openInstallAppSheet()" class="min-h-[36px] inline-flex items-center gap-1.5 bg-white/20 hover:bg-white/30 active:scale-95 px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-white/25 transition">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <span>Mở / Cài App</span>
+                </button>
+            </div>
+            <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-3xl text-white mx-auto shadow-lg">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+            <h1 class="text-xl font-extrabold tracking-tight mt-2">Kinh Tế Tuần Hoàn Học Đường</h1>
+            <p class="text-xs text-emerald-100 mt-1 max-w-[310px] mx-auto leading-relaxed">
+                Hệ thống quản lý điểm xanh minh bạch với bảo mật phân quyền chặt chẽ giữa Học sinh & Quản trị viên.
+            </p>
+        </div>
+
+        <!-- Khung Form Đăng nhập / Đăng ký -->
+        <div class="bg-white text-slate-800 rounded-3xl p-5 shadow-2xl my-3 space-y-4">
+            <!-- Tabs chuyển đổi Đăng nhập / Đăng ký -->
+            <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl">
+                <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2 text-xs font-extrabold rounded-xl bg-white text-eco-700 shadow-xs transition">
+                    Đăng nhập
+                </button>
+                <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2 text-xs font-bold rounded-xl text-slate-500 hover:text-slate-700 transition">
+                    Đăng ký mới
+                </button>
+            </div>
+
+            <!-- FORM ĐĂNG NHẬP -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tên đăng nhập hoặc Email</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                        <input type="text" id="login-username" placeholder="VD: hs91 hoặc admin" required
+                            class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-medium rounded-xl pl-9 pr-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:bg-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu xác thực</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                        <input type="password" id="login-password" placeholder="Nhập mật khẩu của bạn..." required
+                            class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-medium rounded-xl pl-9 pr-10 py-2.5 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:bg-white">
+                        <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-xs p-0.5">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-eco-600 hover:bg-eco-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-200 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i> Đăng Nhập Vào Hệ Thống
+                </button>
+
+                <!-- Hỗ trợ điền nhanh & Hộp thoại xác thực mật khẩu Admin -->
+                <div class="pt-2.5 border-t border-slate-100 space-y-2">
+                    <div class="text-[11px] font-bold text-slate-400 text-center uppercase tracking-wider">
+                        Học sinh đăng ký hoặc nhập mật khẩu • Quản trị viên xác thực
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="switchAuthTab('register')" class="py-2.5 px-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-eco-800 rounded-xl text-left transition flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-lg bg-eco-600 text-white flex items-center justify-center text-xs shrink-0">
+                                <i class="fa-solid fa-user-plus"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-extrabold truncate">Đăng ký HS</div>
+                                <div class="text-[10px] text-eco-700 truncate">Tạo TK & Mật khẩu</div>
+                            </div>
+                        </button>
+                        <button type="button" onclick="openAdminAuthModal()" class="py-2.5 px-2.5 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 rounded-xl text-left transition flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs shrink-0">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-extrabold truncate">Quản trị viên</div>
+                                <div class="text-[10px] text-amber-700 truncate flex items-center gap-1">
+                                    <i class="fa-solid fa-lock text-[9px]"></i> Yêu cầu mật khẩu
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- FORM ĐĂNG KÝ TÀI KHOẢN MỚI (MẶC ĐỊNH CHỈ TẠO HỌC SINH) -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Họ và tên <span class="text-red-500">*</span></label>
+                    <input type="text" id="reg-fullname" placeholder="VD: Trần Bảo Ngọc" required
+                        class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:bg-white">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Vai trò mặc định</label>
+                        <div class="w-full bg-emerald-50 border border-emerald-200 text-eco-800 font-extrabold text-xs rounded-xl px-3 py-2.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-graduate"></i>
+                            <span id="reg-role-badge-text">Học sinh</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Lớp sinh hoạt <span class="text-red-500">*</span></label>
+                        <select id="reg-class-select" required class="w-full bg-slate-50 border border-slate-200 text-eco-800 font-extrabold text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-eco-500">
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tên đăng nhập / Email <span class="text-red-500">*</span></label>
+                    <input type="text" id="reg-username" placeholder="VD: baongoc.92" required
+                        class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:bg-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu <span class="text-red-500">*</span></label>
+                    <input type="password" id="reg-password" placeholder="Tối thiểu 4 ký tự" minlength="4" required
+                        class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:bg-white">
+                </div>
+
+                <!-- Tùy chọn nâng cao dành riêng cho Giáo viên / Ban Quản Trị có mã bí mật -->
+                <div class="pt-1">
+                    <button type="button" onclick="toggleAdminSecretRegister()" class="text-[11px] font-bold text-slate-500 hover:text-amber-700 flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-key text-amber-500"></i>
+                        <span>Đăng ký tài khoản Giáo viên / Quản trị (Cần mã bí mật)</span>
+                        <i id="admin-reg-chevron" class="fa-solid fa-chevron-down text-[10px]"></i>
+                    </button>
+
+                    <div id="admin-secret-reg-box" class="hidden mt-2 p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-1.5">
+                        <label class="block text-[11px] font-bold text-amber-900">
+                            <i class="fa-solid fa-shield-halved mr-1"></i> Mã bảo mật Quản trị viên:
+                        </label>
+                        <input type="password" id="reg-admin-secret" oninput="previewRegisterRole()" placeholder="Nhập mã bí mật nhà trường cấp..."
+                            class="w-full bg-white border border-amber-300 text-slate-800 text-xs font-bold rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <p class="text-[10px] text-amber-700 leading-snug">
+                            Nếu để trống hoặc nhập sai mã, tài khoản sẽ tự động được cấp quyền <strong>Học sinh</strong> và không thể truy cập các tính năng quản trị.
+                        </p>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 bg-eco-600 hover:bg-eco-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-200 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i> Tạo Tài Khoản & Đăng Nhập
+                </button>
+            </form>
+        </div>
+
+        <p class="text-center text-[11px] text-emerald-100/90 pb-2">
+            Dự án Khởi nghiệp Giáo dục & Tác động Xã hội • THCS/THPT
+        </p>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- GIAO DIỆN CHÍNH SAU KHI ĐĂNG NHẬP                                     -->
+    <!-- ===================================================================== -->
+    <div id="app-shell" class="hidden flex-1 flex flex-col">
+        <!-- TOP APP BAR HIỂN THỊ TRẠNG THÁI XÁC THỰC & VAI TRÒ -->
+        <header class="sticky top-0 z-30 bg-gradient-to-r from-eco-700 via-eco-600 to-teal-600 text-white px-4 pb-3 pt-safe-top shadow-md">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white text-base border border-white/20 shrink-0">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="font-extrabold text-sm tracking-tight leading-none truncate">EduGreen</h1>
+                            <span id="header-role-badge" class="text-[9px] font-extrabold uppercase bg-white/25 text-white px-1.5 py-0.5 rounded shrink-0">Học sinh</span>
+                        </div>
+                        <p id="header-user-subtitle" class="text-[11px] text-emerald-100 mt-0.5 font-medium truncate">
+                            Lê Đình Thục Quyên • Lớp 9/1
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Nút Cài App Điện Thoại, Reset (Chỉ Admin) & Avatar mở Hồ sơ -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openInstallAppSheet()" title="Cài đặt ứng dụng trên điện thoại" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center text-xs text-white border border-white/15 transition">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </button>
+                    <button id="header-reset-btn" onclick="openResetModal()" title="Khôi phục dữ liệu mẫu (Chỉ Quản trị viên)" class="hidden bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl shadow-xs transition flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Mẫu</span>
+                    </button>
+                    <button onclick="switchTab('learn'); switchSubTabLearn('profile');" title="Hồ sơ cá nhân & Đăng xuất" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-xs font-extrabold border border-white/20 transition">
+                        <span id="header-avatar-initials">TQ</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-1 overflow-y-auto pb-safe-main px-4 pt-4 no-scrollbar">
+
+            <!-- ========================================================= -->
+            <!-- TAB 1: TRANG CHỦ (TỔNG QUAN & GHI NHẬN THU GOM RÁC)       -->
+            <!-- ========================================================= -->
+            <section id="tab-home" class="view-section space-y-4">
+                <!-- Thẻ tổng hợp tác động xanh -->
+                <div class="bg-gradient-to-br from-eco-700 via-eco-600 to-teal-600 rounded-2xl p-4 text-white shadow-lg shadow-emerald-200/70">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-100 flex items-center gap-1.5">
+                            <i class="fa-solid fa-earth-asia"></i> Chỉ số tác động toàn trường
+                        </span>
+                        <span id="home-class-count-badge" class="text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">6 lớp</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-white/15 backdrop-blur-xs rounded-xl p-2.5 border border-white/10">
+                            <div id="stat-total-points" class="text-lg font-extrabold tracking-tight">0</div>
+                            <div class="text-[10px] text-emerald-100 mt-0.5">Tổng Điểm Xanh</div>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur-xs rounded-xl p-2.5 border border-white/10">
+                            <div id="stat-total-weight" class="text-lg font-extrabold tracking-tight">0.0</div>
+                            <div class="text-[10px] text-emerald-100 mt-0.5">Rác tái chế (kg)</div>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur-xs rounded-xl p-2.5 border border-white/10">
+                            <div id="stat-total-co2" class="text-lg font-extrabold tracking-tight">0.0</div>
+                            <div class="text-[10px] text-emerald-100 mt-0.5">CO₂ giảm (kg)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Ghi nhận thu gom rác -->
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
                     <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-eco-100 text-eco-600 flex items-center justify-center">
+                                <i class="fa-solid fa-recycle"></i>
+                            </span>
+                            <span>Ghi nhận thu gom rác</span>
+                        </h2>
+                        <button type="button" onclick="switchTab('classes')" class="text-xs font-bold text-eco-600 hover:text-eco-700 flex items-center gap-1">
+                            <i class="fa-solid fa-users-rectangle"></i> DS Lớp
+                        </button>
+                    </div>
+
+                    <form id="waste-form" onsubmit="handleWasteSubmit(event)" class="space-y-3.5">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-semibold text-slate-600">Lớp nộp rác <span class="text-red-500">*</span></label>
+                                <span id="home-class-lock-hint" class="hidden text-[10px] font-bold text-eco-700 flex items-center gap-1">
+                                    <i class="fa-solid fa-lock text-[9px]"></i> Khóa theo lớp của bạn
+                                </span>
+                            </div>
+                            <div class="relative">
+                                <select id="home-class-select" required class="w-full appearance-none bg-slate-50 border border-slate-200 text-slate-800 text-sm font-bold rounded-xl px-3.5 py-2.5 pr-9 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:bg-white disabled:bg-emerald-50/70 disabled:text-eco-900 disabled:border-emerald-200">
+                                </select>
+                                <i class="fa-solid fa-chevron-down absolute right-3.5 top-3.5 text-slate-400 text-xs pointer-events-none"></i>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Loại rác phân loại tại nguồn</label>
+                            <div class="grid grid-cols-2 gap-2" id="waste-options-grid">
+                                <label class="waste-option cursor-pointer border-2 border-eco-500 bg-eco-50/70 rounded-xl p-2.5 flex items-center gap-2 transition">
+                                    <input type="radio" name="wasteCategory" value="paper" data-label="Giấy vụn / Bìa carton" data-rate="10" data-co2="0.9" checked class="sr-only" onchange="selectWasteCard(this)">
+                                    <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-sm">
+                                        <i class="fa-solid fa-newspaper"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-bold text-slate-800 truncate">Giấy / Carton</div>
+                                        <div class="text-[10px] font-semibold text-eco-700">10 điểm/kg</div>
+                                    </div>
+                                </label>
+
+                                <label class="waste-option cursor-pointer border-2 border-slate-200 bg-white rounded-xl p-2.5 flex items-center gap-2 transition">
+                                    <input type="radio" name="wasteCategory" value="plastic" data-label="Chai nhựa PET / Lon nhôm" data-rate="15" data-co2="1.8" class="sr-only" onchange="selectWasteCard(this)">
+                                    <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 text-sm">
+                                        <i class="fa-solid fa-bottle-water"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-bold text-slate-800 truncate">Nhựa PET / Lon</div>
+                                        <div class="text-[10px] font-semibold text-slate-500">15 điểm/kg</div>
+                                    </div>
+                                </label>
+
+                                <label class="waste-option cursor-pointer border-2 border-slate-200 bg-white rounded-xl p-2.5 flex items-center gap-2 transition">
+                                    <input type="radio" name="wasteCategory" value="ewaste" data-label="Pin cũ / Rác điện tử" data-rate="25" data-co2="3.2" class="sr-only" onchange="selectWasteCard(this)">
+                                    <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 text-sm">
+                                        <i class="fa-solid fa-battery-three-quarters"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-bold text-slate-800 truncate">Pin / Rác điện tử</div>
+                                        <div class="text-[10px] font-semibold text-slate-500">25 điểm/kg</div>
+                                    </div>
+                                </label>
+
+                                <label class="waste-option cursor-pointer border-2 border-slate-200 bg-white rounded-xl p-2.5 flex items-center gap-2 transition">
+                                    <input type="radio" name="wasteCategory" value="carton" data-label="Vỏ hộp sữa giấy" data-rate="12" data-co2="1.1" class="sr-only" onchange="selectWasteCard(this)">
+                                    <div class="w-8 h-8 rounded-lg bg-teal-100 text-teal-600 flex items-center justify-center shrink-0 text-sm">
+                                        <i class="fa-solid fa-box-open"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-bold text-slate-800 truncate">Vỏ hộp sữa</div>
+                                        <div class="text-[10px] font-semibold text-slate-500">12 điểm/kg</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Khối lượng (kg)</label>
+                                <div class="relative">
+                                    <input type="number" id="home-weight-input" min="0.1" max="500" step="0.1" value="2.0" required oninput="updateLivePreview()"
+                                        class="w-full bg-slate-50 border border-slate-200 text-slate-800 font-extrabold text-sm rounded-xl pl-3.5 pr-9 py-2.5 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:bg-white">
+                                    <span class="absolute right-3 top-2.5 text-xs font-bold text-slate-400">kg</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Dự tính quy đổi</label>
+                                <div class="bg-eco-50 border border-eco-200 rounded-xl px-3 py-2 flex flex-col justify-center">
+                                    <span id="preview-points" class="text-sm font-extrabold text-eco-700 leading-tight">+20 Điểm Xanh</span>
+                                    <span id="preview-co2" class="text-[10px] font-semibold text-teal-600">Giảm 1.80 kg CO₂</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Người thực hiện</label>
+                            <input type="text" id="home-student-input" placeholder="Tự động điền theo tài khoản đăng nhập"
+                                class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs font-medium rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:bg-white">
+                        </div>
+
+                        <button type="submit" class="w-full py-3 bg-eco-600 hover:bg-eco-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-200 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-check"></i> Ghi Nhận & Cộng Điểm Cho Lớp
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Nhật ký hoạt động gần đây (Cập nhật thời gian thực tế từng giây) -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between gap-2 mb-3">
                         <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                            <i class="fa-solid fa-clock-rotate-left text-slate-400"></i> Hoạt động gần đây
+                            <i class="fa-solid fa-clock-rotate-left text-eco-600"></i> Hoạt động gần đây
                         </h3>
-                        <span id="realtime-clock-badge" class="text-[10px] font-semibold text-eco-700 bg-eco-50 px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-bold text-eco-700 bg-eco-50 border border-eco-200/80 px-2 py-0.5 rounded-full">
                             <span class="w-1.5 h-1.5 rounded-full bg-eco-500 animate-pulse"></span>
-                            <span id="realtime-clock-text">Thời gian thực</span>
+                            <span id="realtime-clock-display">Đang đồng bộ...</span>
                         </span>
                     </div>
                     <div id="activity-feed-list" class="space-y-2.5"></div>
                 </div>
             </section>
-<!-- ... existing code ... -->
-        classes: [
-            { id: 'cls_9_1', name: '9/1', grade: 'Khối 9', students: 51, teacher: 'Cô Quãng Thị Thúy Như', points: 420, weight: 32.5, co2: 38.4 },
-            { id: 'cls_9_2', name: '9/2', grade: 'Khối 9', students: 51, teacher: 'Cô Trương Tâm Chinh', points: 365, weight: 28.0, co2: 31.2 },
-            { id: 'cls_9_3', name: '9/3', grade: 'Khối 9', students: 50, teacher: 'Cô Vũ Thị Hà', points: 495, weight: 38.2, co2: 45.6 },
-            { id: 'cls_9_4', name: '9/4', grade: 'Khối 9', students: 50, teacher: 'Cô Nguyễn Thị Xuân', points: 290, weight: 22.4, co2: 24.8 },
-            { id: 'cls_9_5', name: '9/5', grade: 'Khối 9', students: 50, teacher: 'Cô Phạm Thị Vân', points: 340, weight: 26.5, co2: 29.5 },
-            { id: 'cls_9_6', name: '9/6', grade: 'Khối 9', students: 50, teacher: 'Thầy Nguyễn Văn Hùng', points: 255, weight: 19.8, co2: 21.9 }
-        ],
-        activities: [
-            { id: 'act_1', type: 'collect', className: '9/3', detail: 'Chai nhựa PET / Lon nhôm (4.0 kg)', student: 'Lê Ngọc Anh', points: '+60 đ', timestamp: Date.now() - 5 * 60 * 1000 },
-            { id: 'act_2', type: 'collect', className: '9/1', detail: 'Giấy vụn / Bìa carton (5.5 kg)', student: 'Lê Đình Thục Quyên', points: '+55 đ', timestamp: Date.now() - 22 * 60 * 1000 },
-            { id: 'act_3', type: 'redeem', className: '9/2', detail: 'Đổi quà: Cây sen đá để bàn (Mã: EDG-CSD-4821)', student: 'Nguyễn Hương Trà', points: '-150 đ', timestamp: Date.now() - 60 * 60 * 1000 },
-            { id: 'act_4', type: 'collect', className: '9/5', detail: 'Vỏ hộp sữa giấy (3.0 kg)', student: 'Phạm Trần Minh Quân', points: '+36 đ', timestamp: Date.now() - 2 * 60 * 60 * 1000 }
-        ],
-        redemptions: [
-            { id: 'red_1', className: '9/2', itemName: 'Cây sen đá để bàn', voucherCode: 'EDG-CSD-4821', cost: 150, timestamp: Date.now() - 60 * 60 * 1000 }
-        ]
-    };
 
-    const REWARD_CATALOG = [
-        { id: 'rw_1', codePrefix: 'EDG-BBX', name: 'Bút bi xanh', desc: 'Bút bi thân giấy kraft tái chế mực xanh thân thiện môi trường', cost: 50, icon: 'fa-pen-nib', badge: 'bg-amber-100 text-amber-600' },
-        { id: 'rw_2', codePrefix: 'EDG-VHS', name: 'Vở học sinh', desc: '100 trang giấy tái chế trắng tự nhiên chống lóa mắt', cost: 90, icon: 'fa-book-open', badge: 'bg-emerald-100 text-emerald-600' },
-        { id: 'rw_3', codePrefix: 'EDG-CSD', name: 'Cây sen đá để bàn', desc: 'Cây xanh trang trí góc học tập kèm chậu gốm', cost: 150, icon: 'fa-seedling', badge: 'bg-teal-100 text-teal-600' },
-        { id: 'rw_4', codePrefix: 'EDG-TVC', name: 'Túi vải canvas EduGreen', desc: 'Túi vải bền đẹp thay thế túi nilon đi học hằng ngày', cost: 250, icon: 'fa-bag-shopping', badge: 'bg-rose-100 text-rose-600' },
-        { id: 'rw_5', codePrefix: 'EDG-BGN', name: 'Bình giữ nhiệt', desc: 'Vỏ tre tự nhiên khắc tên lớp, giữ nhiệt nóng/lạnh 12h', cost: 300, icon: 'fa-bottle-water', badge: 'bg-blue-100 text-blue-600' },
-        { id: 'rw_6', codePrefix: 'EDG-DSX', name: 'Chứng nhận Đại sứ Xanh và điểm thi đua cho lớp', desc: 'Giấy chứng nhận cấp trường + cộng điểm thi đua toàn lớp', cost: 500, icon: 'fa-award', badge: 'bg-purple-100 text-purple-600' }
-    ];
-
-    function generateRewardVoucherCode(item) {
-        const prefix = (item && item.codePrefix) ? item.codePrefix : 'EDG-QUA';
-        const timePart = String(Date.now()).slice(-2);
-        const randPart = String(Math.floor(10 + Math.random() * 90));
-        return `${prefix}-${timePart}${randPart}`;
-    }
-
-    const ECO_QUIZ_QUESTIONS = [
-        const grid = document.getElementById('rewards-grid');
-        grid.innerHTML = REWARD_CATALOG.map(item => `
-            <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between gap-1.5 mb-2">
-                        <div class="w-10 h-10 rounded-xl ${item.badge} flex items-center justify-center text-lg shrink-0">
-                            <i class="fa-solid ${item.icon}"></i>
-                        </div>
-                        <span class="text-[10px] font-extrabold font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md border border-slate-200/80">${item.codePrefix}-XXXX</span>
-                    </div>
-                    <h4 class="font-bold text-slate-800 text-xs leading-snug">${item.name}</h4>
-                    <p class="text-[10px] text-slate-500 mt-1 line-clamp-2">${item.desc}</p>
+            <!-- ========================================================= -->
+            <!-- TAB 2: LỚP HỌC (KHÓA CHẶT CHỨC NĂNG QUẢN TRỊ VỚI HỌC SINH)-->
+            <!-- ========================================================= -->
+            <section id="tab-classes" class="view-section hidden space-y-4">
+                <!-- Banner thông báo phân quyền bảo mật -->
+                <div id="class-permission-banner" class="rounded-2xl p-3.5 border flex items-center gap-3">
                 </div>
-                <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                    <span class="font-extrabold text-xs text-eco-700">${item.cost} đ</span>
-                    <button onclick="redeemReward('${item.id}')" class="px-2.5 py-1.5 bg-eco-600 hover:bg-eco-700 active:scale-95 text-white text-[11px] font-bold rounded-lg transition">
-                        Đổi quà
+
+                <!-- Biểu mẫu thêm lớp mới (CHỈ RENDER KHI ĐÃ XÁC THỰC QUẢN TRỊ VIÊN) -->
+                <div id="admin-add-class-card" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-amber-200">
+                    <div class="flex items-center justify-between mb-1">
+                        <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                                <i class="fa-solid fa-school"></i>
+                            </span>
+                            <span>Thêm lớp học mới</span>
+                        </h2>
+                        <span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
+                            <i class="fa-solid fa-shield-halved mr-0.5"></i> Quyền Admin
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mb-3">Tạo thêm lớp mới bên cạnh danh sách mặc định 9/1 – 9/6.</p>
+
+                    <form id="new-class-form" onsubmit="handleCreateClass(event)" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tên lớp <span class="text-red-500">*</span></label>
+                                <input type="text" id="input-class-name" placeholder="VD: 9/7, 8/1, 7/2" required
+                                    class="w-full bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Khối (THCS) <span class="text-red-500">*</span></label>
+                                <select id="input-class-grade" class="w-full bg-slate-50 border border-slate-200 text-slate-800 font-semibold text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:bg-white">
+                                    <option value="Khối 9" selected>Khối 9</option>
+                                    <option value="Khối 8">Khối 8</option>
+                                    <option value="Khối 7">Khối 7</option>
+                                    <option value="Khối 6">Khối 6</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div class="col-span-1">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Sĩ số</label>
+                                <input type="number" id="input-class-students" min="10" max="70" value="42" required
+                                    class="w-full bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:bg-white">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Giáo viên chủ nhiệm <span class="text-red-500">*</span></label>
+                                <input type="text" id="input-class-teacher" placeholder="VD: Cô Nguyễn Thị Mai" required
+                                    class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:bg-white">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 bg-eco-600 hover:bg-eco-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Thêm Lớp Vào Hệ Thống
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Thanh tìm kiếm & lọc theo khối -->
+                <div class="space-y-2">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                        <input type="text" id="class-search-input" oninput="renderClassCards()" placeholder="Tìm theo tên lớp (VD: 9/1) hoặc tên GVCN..."
+                            class="w-full bg-white border border-slate-200 text-slate-800 text-xs rounded-xl pl-9 pr-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-eco-500">
+                    </div>
+
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="grade-filter-pills">
+                        <button onclick="setGradeFilter('Tất cả')" data-grade="Tất cả" class="grade-pill px-3 py-1.5 rounded-full text-xs font-bold bg-eco-600 text-white shrink-0 transition">Tất cả</button>
+                        <button onclick="setGradeFilter('Khối 9')" data-grade="Khối 9" class="grade-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 shrink-0 transition">Khối 9</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider">Danh sách lớp (<span id="filtered-class-count">6</span>)</h3>
+                    <span id="class-mode-label" class="text-[11px] font-semibold text-slate-500">Chế độ xem</span>
+                </div>
+                <div id="classes-list-grid" class="space-y-3"></div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 3: XẾP HẠNG (BẢNG VÀNG THI ĐUA THỜI GIAN THỰC)        -->
+            <!-- ========================================================= -->
+            <section id="tab-ranking" class="view-section hidden space-y-4">
+                <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 rounded-2xl p-4 text-white shadow-md">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">Cập nhật thời gian thực</span>
+                            <h2 class="text-lg font-extrabold mt-1">Bảng Xếp Hạng Thi Đua</h2>
+                            <p class="text-xs text-amber-100 mt-0.5">Vinh danh các tập thể lớp dẫn đầu phong trào xanh</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl text-amber-100">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="leaderboard-podium" class="grid grid-cols-3 gap-2 items-end pt-2"></div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-slate-800 text-sm mb-3">Thứ hạng toàn trường</h3>
+                    <div id="leaderboard-full-list" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 4: ĐỔI QUÀ (CỬA HÀNG QUÀ TẶNG SINH THÁI THEO LỚP)     -->
+            <!-- ========================================================= -->
+            <section id="tab-shop" class="view-section hidden space-y-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-wallet text-eco-600"></i> Quỹ điểm sử dụng:
+                        </label>
+                        <select id="shop-class-select" onchange="onShopClassChange()" class="bg-eco-50 border border-eco-200 text-eco-800 font-extrabold text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-eco-500 disabled:opacity-90">
+                        </select>
+                    </div>
+
+                    <p id="shop-permission-note" class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock text-eco-600"></i> Học sinh chỉ được sử dụng quỹ điểm của đúng lớp mình.
+                    </p>
+
+                    <div class="bg-gradient-to-r from-eco-600 to-teal-600 rounded-xl p-3.5 text-white flex items-center justify-between">
+                        <div>
+                            <div class="text-[11px] text-emerald-100">Số dư khả dụng của <strong id="shop-selected-class-label">Lớp 9/1</strong></div>
+                            <div class="flex items-baseline gap-1.5 mt-0.5">
+                                <span id="shop-available-points" class="text-2xl font-extrabold">0</span>
+                                <span class="text-xs font-semibold text-emerald-100">Điểm Xanh</span>
+                            </div>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-gift"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="font-bold text-slate-800 text-sm mb-2.5 px-1">Quà tặng sinh thái & Phần thưởng lớp</h2>
+                    <div id="rewards-grid" class="grid grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- Phiếu xác nhận đổi quà gần nhất kèm nút sao chép mã code -->
+                <div id="latest-voucher-card" class="hidden bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-4 border-2 border-dashed border-eco-500 shadow-xs space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-eco-700 bg-white px-2 py-0.5 rounded-full border border-eco-200">
+                            <i class="fa-solid fa-ticket mr-1"></i> Phiếu nhận quà mới nhất
+                        </span>
+                        <span id="latest-voucher-time" class="text-[10px] font-semibold text-slate-500"></span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                        <div class="min-w-0">
+                            <div id="latest-voucher-title" class="text-xs font-extrabold text-slate-800 truncate"></div>
+                            <div id="latest-voucher-code" class="font-mono text-sm font-extrabold text-eco-700 tracking-wide mt-0.5"></div>
+                        </div>
+                        <button type="button" onclick="copyLatestVoucherCode()" class="px-3 py-2 bg-eco-600 hover:bg-eco-700 active:scale-95 text-white text-[11px] font-bold rounded-xl shadow-xs shrink-0 transition flex items-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i> Sao chép mã
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-receipt text-eco-600"></i> Lịch sử đổi quà gần đây
+                    </h3>
+                    <div id="redemption-history-list" class="space-y-2"></div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 5: HỌC TẬP & HỒ SƠ CÁ NHÂN (PROFILE + BẢO MẬT ADMIN)  -->
+            <!-- ========================================================= -->
+            <section id="tab-learn" class="view-section hidden space-y-4">
+                <!-- Chuyển đổi phụ giữa Hồ sơ Cá nhân & Trắc nghiệm Xanh -->
+                <div class="grid grid-cols-2 bg-white p-1 rounded-2xl border border-slate-200 shadow-xs">
+                    <button type="button" id="subtab-profile-btn" onclick="switchSubTabLearn('profile')" class="py-2 text-xs font-extrabold rounded-xl bg-eco-600 text-white transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-id-card"></i> Tài khoản & Bảo mật
+                    </button>
+                    <button type="button" id="subtab-quiz-btn" onclick="switchSubTabLearn('quiz')" class="py-2 text-xs font-bold rounded-xl text-slate-600 hover:text-eco-700 transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-brain"></i> Đố vui tích điểm
                     </button>
                 </div>
+
+                <!-- PHẦN A: HỒ SƠ TÀI KHOẢN & ĐĂNG XUẤT -->
+                <div id="learn-profile-pane" class="space-y-4">
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                        <div class="flex items-center gap-3.5 pb-4 border-b border-slate-100">
+                            <div id="profile-avatar-circle" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-eco-600 to-teal-600 text-white font-extrabold text-lg flex items-center justify-center shadow-md shrink-0">
+                                TQ
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <h2 id="profile-display-name" class="font-extrabold text-slate-800 text-base truncate">Lê Đình Thục Quyên</h2>
+                                <p id="profile-display-username" class="text-xs text-slate-500 truncate">@hs91</p>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                    <span id="profile-role-pill" class="text-[10px] font-extrabold bg-emerald-100 text-eco-800 px-2 py-0.5 rounded-md">Học sinh</span>
+                                    <span id="profile-class-pill" class="text-[10px] font-extrabold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">Lớp 9/1</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Đóng góp cá nhân -->
+                        <div class="grid grid-cols-2 gap-2.5 pt-3.5">
+                            <div class="bg-eco-50/80 border border-eco-100 rounded-xl p-3 text-center">
+                                <div id="profile-user-points" class="text-lg font-extrabold text-eco-700">0 đ</div>
+                                <div class="text-[10px] font-semibold text-slate-500">Điểm cá nhân đóng góp</div>
+                            </div>
+                            <div class="bg-teal-50/80 border border-teal-100 rounded-xl p-3 text-center">
+                                <div id="profile-user-actions" class="text-lg font-extrabold text-teal-700">0 lần</div>
+                                <div class="text-[10px] font-semibold text-slate-500">Hoạt động xanh đã tham gia</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form cập nhật thông tin tài khoản -->
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                        <h3 class="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-user-pen text-eco-600"></i> Cập nhật thông tin tài khoản
+                        </h3>
+                        <form onsubmit="handleUpdateProfile(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Họ và tên hiển thị</label>
+                                <input type="text" id="edit-profile-fullname" required
+                                    class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:bg-white">
+                            </div>
+
+                            <div id="edit-profile-class-group">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Lớp sinh hoạt</label>
+                                <select id="edit-profile-class" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-bold rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:bg-white">
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Đổi mật khẩu mới (để trống nếu giữ nguyên)</label>
+                                <input type="password" id="edit-profile-password" placeholder="Nhập mật khẩu mới (tối thiểu 4 ký tự)..." minlength="4"
+                                    class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:bg-white">
+                            </div>
+
+                            <button type="submit" class="w-full py-2.5 bg-eco-600 hover:bg-eco-700 text-white font-bold text-xs rounded-xl shadow-xs transition">
+                                <i class="fa-solid fa-floppy-disk mr-1"></i> Lưu Thay Đổi Hồ Sơ
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- KHỐI CÀI ĐẶT BẢO MẬT QUẢN TRỊ VIÊN (CHỈ HIỆN KHI LÀ ADMIN) -->
+                    <div id="admin-security-settings-card" class="hidden bg-amber-50/70 rounded-2xl p-4 shadow-sm border border-amber-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-amber-900 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-shield-halved text-amber-600"></i> Cài đặt bảo mật Quản trị viên
+                            </h3>
+                            <span class="text-[10px] font-extrabold bg-amber-200 text-amber-900 px-2 py-0.5 rounded">Admin Only</span>
+                        </div>
+                        <p class="text-[11px] text-amber-800 leading-relaxed">
+                            Quản lý mã bảo mật dùng để cấp quyền Quản trị viên khi tạo tài khoản giáo viên mới hoặc khôi phục dữ liệu mẫu.
+                        </p>
+                        <form onsubmit="handleUpdateAdminSecret(event)" class="space-y-2.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-amber-900 mb-1">Mã bảo mật Quản trị viên hiện tại</label>
+                                <input type="text" id="edit-admin-secret-code" required minlength="4"
+                                    class="w-full bg-white border border-amber-300 text-slate-800 text-xs font-extrabold rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="submit" class="py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl transition">
+                                    Cập nhật mã bí mật
+                                </button>
+                                <button type="button" onclick="openResetModal()" class="py-2 bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold text-xs rounded-xl transition">
+                                    Reset dữ liệu mẫu
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Nút Đăng xuất -->
+                    <button type="button" onclick="handleLogout()" class="w-full py-3 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 font-bold text-sm rounded-2xl transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-from-bracket"></i> Đăng Xuất Tài Khoản
+                    </button>
+                </div>
+
+                <!-- PHẦN B: GÓC HỌC TẬP & TRẮC NGHIỆM TÍCH ĐIỂM -->
+                <div id="learn-quiz-pane" class="hidden space-y-4">
+                    <div class="bg-gradient-to-br from-teal-700 to-emerald-600 rounded-2xl p-4 text-white shadow-md">
+                        <span class="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">Học mà chơi • Cộng điểm cho lớp</span>
+                        <h2 class="text-lg font-extrabold mt-1">Góc Học Tập Kinh Tế Tuần Hoàn</h2>
+                        <p class="text-xs text-teal-100 mt-0.5">Hoàn thành bài trắc nghiệm để nhận thưởng <strong>+20 Điểm Xanh</strong> cho lớp của bạn!</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3.5">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                            <span id="quiz-counter" class="text-xs font-extrabold text-eco-700 bg-eco-50 px-2.5 py-1 rounded-lg">Câu 1 / 5</span>
+                            <span class="text-xs font-bold text-amber-600"><i class="fa-solid fa-star"></i> Thưởng +20đ</span>
+                        </div>
+
+                        <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70">
+                            <span class="text-[11px] font-semibold text-slate-600">Lớp nhận điểm thưởng:</span>
+                            <select id="quiz-class-select" class="bg-transparent text-eco-700 font-extrabold text-xs focus:outline-none">
+                            </select>
+                        </div>
+
+                        <div id="quiz-active-view" class="space-y-3">
+                            <h4 id="quiz-question-text" class="font-bold text-slate-800 text-sm leading-snug">Đang tải...</h4>
+                            <div id="quiz-options-list" class="space-y-2"></div>
+                            <div id="quiz-explanation-box" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
+                            <button id="quiz-next-button" onclick="handleNextQuestion()" class="hidden w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-xl transition">
+                                Câu tiếp theo <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+
+                        <div id="quiz-completed-view" class="hidden text-center py-4 space-y-3">
+                            <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto">
+                                <i class="fa-solid fa-award"></i>
+                            </div>
+                            <h4 class="font-extrabold text-slate-800 text-base">Hoàn thành Thử thách Xanh!</h4>
+                            <p id="quiz-summary-text" class="text-xs text-slate-600 leading-relaxed"></p>
+                            <button id="quiz-claim-btn" onclick="claimQuizBonus()" class="w-full py-3 bg-eco-600 hover:bg-eco-700 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-200 transition">
+                                <i class="fa-solid fa-gift mr-1"></i> Nhận +20 Điểm Xanh Cho Lớp
+                            </button>
+                            <button onclick="restartQuiz()" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">
+                                Làm lại bài trắc nghiệm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- FIXED BOTTOM NAVIGATION BAR (5 TABS) -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[448px] sm:max-w-[448px] max-sm:max-w-full bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 pt-1.5 pb-safe-nav z-40">
+            <div class="grid grid-cols-5 gap-1">
+                <button onclick="switchTab('home')" data-tab="home" class="bottom-nav-btn min-h-[46px] flex flex-col items-center justify-center py-1 rounded-xl text-eco-600 bg-eco-50 font-bold transition">
+                    <i class="fa-solid fa-house text-base mb-0.5"></i>
+                    <span class="text-[10px]">Trang chủ</span>
+                </button>
+                <button onclick="switchTab('classes')" data-tab="classes" class="bottom-nav-btn min-h-[46px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-eco-600 font-medium transition">
+                    <i class="fa-solid fa-users-rectangle text-base mb-0.5"></i>
+                    <span class="text-[10px]">Lớp học</span>
+                </button>
+                <button onclick="switchTab('ranking')" data-tab="ranking" class="bottom-nav-btn min-h-[46px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-eco-600 font-medium transition">
+                    <i class="fa-solid fa-trophy text-base mb-0.5"></i>
+                    <span class="text-[10px]">Xếp hạng</span>
+                </button>
+                <button onclick="switchTab('shop')" data-tab="shop" class="bottom-nav-btn min-h-[46px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-eco-600 font-medium transition">
+                    <i class="fa-solid fa-gift text-base mb-0.5"></i>
+                    <span class="text-[10px]">Đổi quà</span>
+                </button>
+                <button onclick="switchTab('learn')" data-tab="learn" class="bottom-nav-btn min-h-[46px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-eco-600 font-medium transition">
+                    <i class="fa-solid fa-user-check text-base mb-0.5"></i>
+                    <span class="text-[10px]">Học & Tôi</span>
+                </button>
             </div>
-        `).join('');
+        </nav>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL CÀI ĐẶT & HƯỚNG DẪN MỞ APP TRÊN ĐIỆN THOẠI (ANDROID / IOS)    -->
+    <!-- ===================================================================== -->
+    <div id="install-app-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div style="padding-bottom: calc(1.25rem + var(--sab));" class="bg-white w-full max-w-[448px] rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-3.5 border border-emerald-100">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-eco-100 text-eco-700 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-slate-800 text-sm">Mở & Cài EduGreen trên Điện Thoại</h3>
+                        <p class="text-[11px] text-slate-500">Chạy toàn màn hình như ứng dụng thật</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeInstallAppSheet()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="pwa-install-action-box" class="hidden bg-eco-50 border border-eco-200 rounded-2xl p-3.5 space-y-2">
+                <p class="text-xs font-bold text-eco-900">Trình duyệt hỗ trợ cài đặt trực tiếp ứng dụng EduGreen:</p>
+                <button type="button" onclick="triggerNativeInstallPrompt()" class="w-full py-2.5 bg-eco-600 hover:bg-eco-700 text-white font-extrabold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-download"></i> Cài Đặt EduGreen Vào Màn Hình Chính
+                </button>
+            </div>
+
+            <div class="space-y-2.5 text-xs text-slate-700">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+                    <div class="font-extrabold text-slate-800 flex items-center gap-1.5">
+                        <i class="fa-brands fa-android text-eco-600 text-sm"></i> Trên điện thoại Android (Chrome):
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">
+                        Mở link trang web trên Chrome &rarr; chạm nút menu <strong>&#8942;</strong> ở góc trên bên phải &rarr; chọn <strong>Thêm vào màn hình chính</strong> hoặc <strong>Cài đặt ứng dụng</strong>.
+                    </p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+                    <div class="font-extrabold text-slate-800 flex items-center gap-1.5">
+                        <i class="fa-brands fa-apple text-slate-800 text-sm"></i> Trên iPhone / iPad (Safari):
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">
+                        Mở link trang web bằng <strong>Safari</strong> &rarr; chạm biểu tượng <strong>Chia sẻ</strong> (mũi tên hướng lên) &rarr; cuộn xuống chọn <strong>Thêm vào MH chính</strong>.
+                    </p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
+                    <strong>Mẹo mở trên điện thoại:</strong> Sau khi tải file <code class="font-bold">index(1).html</code> lên GitHub Pages hoặc mở qua máy chủ cục bộ (HTTP/HTTPS), biểu tượng <strong>EduGreen</strong> sẽ xuất hiện trên màn hình điện thoại và lưu dữ liệu lớp <strong>9/1 – 9/6</strong>, tài khoản và điểm số ngay trên máy.
+                </div>
+            </div>
+
+            <button type="button" onclick="closeInstallAppSheet()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition">
+                Đã hiểu
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL XÁC THỰC MẬT KHẨU QUẢN TRỊ VIÊN (BẮT BUỘC NHẬP ĐÚNG MẬT KHẨU)   -->
+    <!-- ===================================================================== -->
+    <div id="admin-auth-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-[370px] rounded-2xl p-5 shadow-2xl space-y-3.5 border border-amber-200">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-slate-800 text-sm">Xác thực Quản trị viên</h3>
+                        <p class="text-[10px] text-slate-500">Khu vực bảo mật dành riêng cho Giáo viên</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminAuthModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAdminModalLogin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tài khoản Quản trị viên</label>
+                    <input type="text" id="modal-admin-username" value="admin" required
+                        class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu Quản trị viên <span class="text-red-500">*</span></label>
+                    <input type="password" id="modal-admin-password" placeholder="Nhập mật khẩu bảo mật..." required
+                        class="w-full bg-slate-50 border border-amber-300 text-slate-800 text-sm font-bold rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white">
+                </div>
+                <p id="modal-admin-error" class="hidden text-[11px] font-bold text-red-600 bg-red-50 px-3 py-2 rounded-xl border border-red-200">
+                    <i class="fa-solid fa-circle-exclamation mr-1"></i> Sai mật khẩu Quản trị viên! Học sinh không được phép truy cập.
+                </p>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeAdminAuthModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">Hủy</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-extrabold rounded-xl shadow-xs">
+                        <i class="fa-solid fa-unlock-keyhole mr-1"></i> Xác thực vào Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CHỈNH SỬA THÔNG TIN LỚP (CHỈ ADMIN) -->
+    <div id="edit-class-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-[380px] rounded-2xl p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-eco-600"></i> Chỉnh sửa lớp học
+                </h3>
+                <button onclick="closeEditClassModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveEditClass(event)" class="space-y-3">
+                <input type="hidden" id="edit-class-id">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tên lớp</label>
+                        <input type="text" id="edit-class-name" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-eco-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Sĩ số</label>
+                        <input type="number" id="edit-class-students" min="10" max="70" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-eco-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Giáo viên chủ nhiệm</label>
+                    <input type="text" id="edit-class-teacher" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-eco-500">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeEditClassModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">Hủy</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-eco-600 text-white text-xs font-bold rounded-xl">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ĐIỀU CHỈNH ĐIỂM CỘNG/TRỪ CHO LỚP (CHỈ ADMIN) -->
+    <div id="adjust-points-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-[360px] rounded-2xl p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-amber-600"></i> Điều chỉnh điểm <span id="adjust-modal-class-name" class="text-eco-700">Lớp 9/1</span>
+                </h3>
+                <button onclick="closeAdjustPointsModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAdjustPointsSubmit(event)" class="space-y-3">
+                <input type="hidden" id="adjust-class-id">
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="setAdjustDelta(10)" class="py-2 bg-eco-50 hover:bg-eco-100 text-eco-700 font-extrabold text-xs rounded-xl border border-eco-200">+10 Điểm</button>
+                    <button type="button" onclick="setAdjustDelta(-10)" class="py-2 bg-red-50 hover:bg-red-100 text-red-600 font-extrabold text-xs rounded-xl border border-red-200">-10 Điểm</button>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Số điểm điều chỉnh (+ cộng / - trừ)</label>
+                    <input type="number" id="adjust-points-delta" value="10" required
+                        class="w-full bg-slate-50 border border-slate-200 text-slate-800 font-extrabold text-sm rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-eco-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Lý do điều chỉnh</label>
+                    <input type="text" id="adjust-points-reason" value="Thưởng thi đua tuần xanh" required
+                        class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-eco-500">
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeAdjustPointsModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">Hủy</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-eco-600 text-white text-xs font-bold rounded-xl">Xác nhận</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL XÁC NHẬN XÓA LỚP HỌC (CHỈ ADMIN) -->
+    <div id="delete-class-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-[360px] rounded-2xl p-5 shadow-2xl text-center space-y-3">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-xl mx-auto">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base">Xóa <span id="delete-modal-class-name">Lớp 9/1</span>?</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">
+                Toàn bộ dữ liệu điểm xanh và khối lượng rác thu gom của lớp này sẽ bị xóa khỏi bảng xếp hạng.
+            </p>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">Hủy</button>
+                <button id="confirm-delete-class-btn" class="flex-1 py-2.5 bg-red-600 text-white text-xs font-bold rounded-xl">Xóa lớp</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL XÁC NHẬN KHÔI PHỤC DỮ LIỆU MẪU (CHỈ ADMIN) -->
+    <div id="reset-demo-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-[360px] rounded-2xl p-5 shadow-2xl text-center space-y-3">
+            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl mx-auto">
+                <i class="fa-solid fa-rotate-right"></i>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base">Khôi phục dữ liệu mẫu?</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">
+                Đưa hệ thống về danh sách mặc định gồm 6 lớp (<strong>9/1, 9/2, 9/3, 9/4, 9/5, 9/6</strong>) và các tài khoản mẫu ban đầu.
+            </p>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">Hủy bỏ</button>
+                <button onclick="confirmResetDemoData()" class="flex-1 py-2.5 bg-eco-600 text-white text-xs font-bold rounded-xl">Khôi phục ngay</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JAVASCRIPT LOGIC -->
+<script>
+    const STORAGE_KEY = 'edugreen_secure_rbac_thcs_v6';
+    const LEGACY_STORAGE_KEY = 'edugreen_secure_rbac_thcs_v5';
+
+    // Hàm tạo dữ liệu mặc định với dấu thời gian thực tế tại thời điểm khởi tạo
+    function buildDefaultState() {
+        const now = Date.now();
+        return {
+            currentUserId: null,
+            activeShopClassId: 'cls_9_1',
+            adminSecretCode: 'EDUGREEN2026',
+            users: [
+                {
+                    id: 'usr_hs_9_1',
+                    username: 'hs91',
+                    password: '123456',
+                    fullName: 'Lê Đình Thục Quyên',
+                    role: 'student',
+                    classId: 'cls_9_1',
+                    personalPoints: 95,
+                    personalActions: 4
+                },
+                {
+                    id: 'usr_hs_9_2',
+                    username: 'hs92',
+                    password: '123456',
+                    fullName: 'Nguyễn Hương Trà',
+                    role: 'student',
+                    classId: 'cls_9_2',
+                    personalPoints: 80,
+                    personalActions: 3
+                },
+                {
+                    id: 'usr_hs_9_3',
+                    username: 'hs93',
+                    password: '123456',
+                    fullName: 'Lê Ngọc Anh',
+                    role: 'student',
+                    classId: 'cls_9_3',
+                    personalPoints: 110,
+                    personalActions: 5
+                },
+                {
+                    id: 'usr_hs_9_4',
+                    username: 'hs94',
+                    password: '123456',
+                    fullName: 'Nguyễn Cát Tường',
+                    role: 'student',
+                    classId: 'cls_9_4',
+                    personalPoints: 70,
+                    personalActions: 3
+                },
+                {
+                    id: 'usr_hs_9_5',
+                    username: 'hs95',
+                    password: '123456',
+                    fullName: 'Phạm Trần Minh Quân',
+                    role: 'student',
+                    classId: 'cls_9_5',
+                    personalPoints: 85,
+                    personalActions: 4
+                },
+                {
+                    id: 'usr_hs_9_6',
+                    username: 'hs96',
+                    password: '123456',
+                    fullName: 'Phạm Ngọc Linh Đan',
+                    role: 'student',
+                    classId: 'cls_9_6',
+                    personalPoints: 65,
+                    personalActions: 2
+                },
+                {
+                    id: 'usr_admin_demo',
+                    username: 'admin',
+                    password: 'admin123',
+                    fullName: 'Phạm Nguyễn Ngọc Hân',
+                    role: 'admin',
+                    classId: 'cls_9_1',
+                    personalPoints: 120,
+                    personalActions: 6
+                }
+            ],
+            classes: [
+                { id: 'cls_9_1', name: '9/1', grade: 'Khối 9', students: 51, teacher: 'Cô Quãng Thị Thúy Như', points: 420, weight: 32.5, co2: 38.4 },
+                { id: 'cls_9_2', name: '9/2', grade: 'Khối 9', students: 51, teacher: 'Cô Trương Tâm Chinh', points: 365, weight: 28.0, co2: 31.2 },
+                { id: 'cls_9_3', name: '9/3', grade: 'Khối 9', students: 50, teacher: 'Cô Vũ Thị Hà', points: 495, weight: 38.2, co2: 45.6 },
+                { id: 'cls_9_4', name: '9/4', grade: 'Khối 9', students: 50, teacher: 'Cô Nguyễn Thị Xuân', points: 290, weight: 22.4, co2: 24.8 },
+                { id: 'cls_9_5', name: '9/5', grade: 'Khối 9', students: 50, teacher: 'Cô Phạm Thị Vân', points: 340, weight: 26.5, co2: 29.5 },
+                { id: 'cls_9_6', name: '9/6', grade: 'Khối 9', students: 50, teacher: 'Thầy Nguyễn Văn Hùng', points: 255, weight: 19.8, co2: 21.9 }
+            ],
+            activities: [
+                { id: 'act_1', type: 'collect', className: '9/3', detail: 'Chai nhựa PET / Lon nhôm (4.0 kg)', student: 'Lê Ngọc Anh', points: '+60 đ', timestamp: now - 5 * 60 * 1000 },
+                { id: 'act_2', type: 'collect', className: '9/1', detail: 'Giấy vụn / Bìa carton (5.5 kg)', student: 'Lê Đình Thục Quyên', points: '+55 đ', timestamp: now - 22 * 60 * 1000 },
+                { id: 'act_3', type: 'redeem', className: '9/2', detail: 'Đổi quà: Cây sen đá để bàn (Mã: EDG-CSD-9201)', student: 'Nguyễn Hương Trà', points: '-150 đ', timestamp: now - 60 * 60 * 1000 },
+                { id: 'act_4', type: 'collect', className: '9/5', detail: 'Vỏ hộp sữa giấy (3.0 kg)', student: 'Phạm Trần Minh Quân', points: '+36 đ', timestamp: now - 2 * 60 * 60 * 1000 }
+            ],
+            redemptions: [
+                { id: 'red_1', className: '9/2', itemName: 'Cây sen đá để bàn', cost: 150, voucherCode: 'EDG-CSD-9201', timestamp: now - 60 * 60 * 1000 }
+            ]
+        };
+    }
+
+    // Danh mục 6 quà tặng chính thức theo đúng thứ tự, tên, mức điểm và mã tiền tố
+    const REWARD_CATALOG = [
+        { id: 'rw_1', codePrefix: 'EDG-BBX', name: 'Bút bi xanh', desc: 'Bút bi mực xanh thân thiện môi trường dành cho học sinh', cost: 50, icon: 'fa-pen-nib', badge: 'bg-sky-100 text-sky-600' },
+        { id: 'rw_2', codePrefix: 'EDG-VHS', name: 'Vở học sinh', desc: 'Vở ô ly / kẻ ngang 100 trang giấy tái chế chống lóa mắt', cost: 90, icon: 'fa-book-open', badge: 'bg-emerald-100 text-emerald-600' },
+        { id: 'rw_3', codePrefix: 'EDG-CSD', name: 'Cây sen đá để bàn', desc: 'Cây xanh trang trí góc học tập kèm chậu gốm mini', cost: 150, icon: 'fa-seedling', badge: 'bg-teal-100 text-teal-600' },
+        { id: 'rw_4', codePrefix: 'EDG-BGN', name: 'Bình giữ nhiệt', desc: 'Bình giữ nhiệt cá nhân bền đẹp, hạn chế chai nhựa dùng một lần', cost: 300, icon: 'fa-bottle-water', badge: 'bg-blue-100 text-blue-600' },
+        { id: 'rw_5', codePrefix: 'EDG-TVC', name: 'Túi vải canvas EduGreen', desc: 'Túi vải canvas in logo EduGreen thay thế túi nilon đi học', cost: 250, icon: 'fa-bag-shopping', badge: 'bg-rose-100 text-rose-600' },
+        { id: 'rw_6', codePrefix: 'EDG-DSX', name: 'Chứng nhận Đại sứ Xanh và điểm thi đua cho lớp', desc: 'Giấy chứng nhận cấp trường kèm cộng điểm thi đua cho tập thể lớp', cost: 500, icon: 'fa-award', badge: 'bg-amber-100 text-amber-600' }
+    ];
+
+    const ECO_QUIZ_QUESTIONS = [
+        {
+            q: 'Nguyên tắc cốt lõi của mô hình "Kinh tế tuần hoàn" là gì?',
+            options: [
+                'Khai thác tài nguyên → Sản xuất → Vứt bỏ ra bãi rác',
+                'Tiết giảm, tái sử dụng, tái chế để kéo dài vòng đời vật liệu',
+                'Tăng cường sử dụng đồ nhựa dùng một lần cho tiện lợi',
+                'Đốt toàn bộ rác thải sinh hoạt tại trường học'
+            ],
+            correct: 1,
+            explain: 'Kinh tế tuần hoàn biến rác thải thành tài nguyên đầu vào mới thông qua 3R (Reduce - Reuse - Recycle), giảm tối đa rác thải ra môi trường.'
+        },
+        {
+            q: 'Vỏ hộp sữa giấy sau khi uống xong nên xử lý thế nào trước khi bỏ vào thùng tái chế?',
+            options: [
+                'Vứt nguyên hộp còn thừa sữa vào thùng rác hữu cơ',
+                'Đổ hết sữa thừa, làm dẹp vỏ hộp và bỏ vào ngăn rác tái chế',
+                'Bỏ chung với pin cũ và rác thải nguy hại',
+                'Xé vụn và vứt xuống sân trường'
+            ],
+            correct: 1,
+            explain: 'Vỏ hộp sữa gồm 75% giấy, 21% nhựa và 4% nhôm. Làm sạch và ép dẹp giúp nhà máy dễ dàng tách lớp để tái chế thành giấy kraft và tấm lợp sinh thái.'
+        },
+        {
+            q: 'Tại sao pin cũ được xếp vào nhóm rác thải nguy hại cần thu gom riêng?',
+            options: [
+                'Vì pin chứa kim loại nặng (chì, thủy ngân, cadimi) gây ô nhiễm đất và nguồn nước',
+                'Vì pin rất dễ bốc cháy khi gặp nước mưa',
+                'Vì pin có thể tự phân hủy thành phân bón hữu cơ',
+                'Vì pin làm từ nhựa PET thông thường'
+            ],
+            correct: 0,
+            explain: 'Một viên pin cũ vứt bừa bãi có thể làm ô nhiễm 500 lít nước hoặc 1m³ đất trong 50 năm, do đó cần thu gom riêng để xử lý an toàn.'
+        },
+        {
+            q: 'Hành động nào sau đây thể hiện kinh tế tuần hoàn ngay tại lớp học?',
+            options: [
+                'Trao đổi, tặng lại sách giáo khoa và đồ dùng học tập cũ cho khóa dưới',
+                'Xé giấy vở còn trắng để gấp máy bay',
+                'Mua chai nước nhựa mới mỗi ngày thay vì dùng bình cá nhân',
+                'Bỏ thức ăn thừa chung với giấy kiểm tra cũ'
+            ],
+            correct: 0,
+            explain: 'Tái sử dụng sách giáo khoa và dụng cụ học tập giúp kéo dài vòng đời sản phẩm và tiết kiệm hàng triệu cây xanh mỗi năm.'
+        },
+        {
+            q: 'Tái chế 1 tấn giấy vụn giúp cứu sống khoảng bao nhiêu cây xanh trưởng thành?',
+            options: [
+                'Khoảng 2 cây xanh',
+                'Khoảng 5 cây xanh',
+                'Khoảng 17 cây xanh trưởng thành',
+                'Không liên quan đến việc bảo vệ rừng'
+            ],
+            correct: 2,
+            explain: 'Mỗi tấn giấy tái chế giúp bảo vệ khoảng 17 cây xanh trưởng thành, tiết kiệm 26.000 lít nước và giảm đáng kể khí thải CO₂.'
+        }
+    ];
+
+    let state = loadAppState();
+    let activeGradeFilter = 'Tất cả';
+    let pendingDeleteClassId = null;
+    let realtimeTickerId = null;
+
+    let quizStep = 0;
+    let quizScore = 0;
+    let quizLocked = false;
+    let quizBonusClaimed = false;
+
+    function loadAppState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (!parsed.adminSecretCode) parsed.adminSecretCode = 'EDUGREEN2026';
+
+                // Nâng cấp tự động các bản ghi cũ chưa có timestamp thực tế
+                const baseNow = Date.now();
+                if (Array.isArray(parsed.activities)) {
+                    parsed.activities.forEach((act, idx) => {
+                        if (!act.timestamp || typeof act.timestamp !== 'number') {
+                            act.timestamp = baseNow - (idx + 1) * 5 * 60 * 1000;
+                        }
+                    });
+                }
+                if (Array.isArray(parsed.redemptions)) {
+                    parsed.redemptions.forEach((red, idx) => {
+                        if (!red.timestamp || typeof red.timestamp !== 'number') {
+                            red.timestamp = baseNow - (idx + 1) * 15 * 60 * 1000;
+                        }
+                    });
+                }
+                return parsed;
+            }
+        } catch (err) {
+            console.error('Lỗi đọc dữ liệu:', err);
+        }
+        return buildDefaultState();
+    }
+
+    function saveAppState() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+            console.error('Lỗi lưu dữ liệu:', err);
+        }
+    }
+
+    // =========================================================
+    // HỆ THỐNG ĐỊNH DẠNG & CẬP NHẬT THỜI GIAN THỰC TẾ (REAL-TIME)
+    // =========================================================
+    function pad2(num) {
+        return String(num).padStart(2, '0');
+    }
+
+    function formatExactClockWithSeconds(ts) {
+        const d = new Date(ts);
+        return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())} • ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+
+    function formatExactDateTime(ts) {
+        const d = new Date(ts);
+        return `${pad2(d.getHours())}:${pad2(d.getMinutes())} • ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+
+    function formatRelativeTime(ts) {
+        const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (diffSec < 10) return 'Vừa xong';
+        if (diffSec < 60) return `${diffSec} giây trước`;
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin} phút trước`;
+        const diffHour = Math.floor(diffMin / 60);
+        if (diffHour < 24) return `${diffHour} giờ trước`;
+        const diffDay = Math.floor(diffHour / 24);
+        return `${diffDay} ngày trước`;
+    }
+
+    function formatRealtimeActivityLabel(item) {
+        if (item && typeof item.timestamp === 'number') {
+            return `${formatRelativeTime(item.timestamp)} (${formatExactDateTime(item.timestamp)})`;
+        }
+        return (item && item.time) ? item.time : 'Vừa xong';
+    }
+
+    function startRealtimeClockTicker() {
+        const tick = () => {
+            const clockEl = document.getElementById('realtime-clock-display');
+            if (clockEl) {
+                clockEl.innerText = formatExactClockWithSeconds(Date.now());
+            }
+            // Cập nhật mượt mốc thời gian tương đối trong Hoạt động gần đây & Lịch sử đổi quà
+            document.querySelectorAll('[data-realtime-ts]').forEach(el => {
+                const ts = Number(el.getAttribute('data-realtime-ts'));
+                if (!Number.isNaN(ts) && ts > 0) {
+                    el.innerText = `${formatRelativeTime(ts)} (${formatExactDateTime(ts)})`;
+                }
+            });
+        };
+        tick();
+        if (realtimeTickerId) clearInterval(realtimeTickerId);
+        realtimeTickerId = setInterval(tick, 1000);
+    }
+
+    function getCurrentUser() {
+        if (!state.currentUserId) return null;
+        return state.users.find(u => u.id === state.currentUserId) || null;
+    }
+
+    function requireAdminPermission() {
+        const user = getCurrentUser();
+        if (!user || user.role !== 'admin') {
+            showToast('Từ chối truy cập! Chức năng này chỉ dành cho Quản trị viên có mật khẩu.', 'error');
+            return false;
+        }
+        return true;
+    }
+
+    function requireAdminPointRecording() {
+        const user = getCurrentUser();
+        if (!user || user.role !== 'admin') {
+            showToast('Học sinh không được ghi nhận điểm! Chỉ Quản trị viên mới được ghi nhận điểm.', 'error');
+            return false;
+        }
+        return true;
+    }
+
+    function getInitials(name) {
+        const parts = (name || 'EG').trim().split(/\s+/);
+        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        if (input.type === 'password') {
+            input.type = 'text';
+            btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i>`;
+        } else {
+            input.type = 'password';
+            btn.innerHTML = `<i class="fa-solid fa-eye"></i>`;
+        }
+    }
+
+    // =========================================================
+    // HỆ THỐNG ĐĂNG NHẬP / ĐĂNG KÝ BẢO MẬT PHÂN QUYỀN
+    // =========================================================
+    function switchAuthTab(mode) {
+        const loginTab = document.getElementById('auth-tab-login');
+        const regTab = document.getElementById('auth-tab-register');
+        const loginForm = document.getElementById('login-form');
+        const regForm = document.getElementById('register-form');
+
+        if (mode === 'login') {
+            loginTab.className = 'py-2 text-xs font-extrabold rounded-xl bg-white text-eco-700 shadow-xs transition';
+            regTab.className = 'py-2 text-xs font-bold rounded-xl text-slate-500 hover:text-slate-700 transition';
+            loginForm.classList.remove('hidden');
+            regForm.classList.add('hidden');
+        } else {
+            regTab.className = 'py-2 text-xs font-extrabold rounded-xl bg-white text-eco-700 shadow-xs transition';
+            loginTab.className = 'py-2 text-xs font-bold rounded-xl text-slate-500 hover:text-slate-700 transition';
+            regForm.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+            syncRegisterClassOptions();
+            previewRegisterRole();
+        }
+    }
+
+    function toggleAdminSecretRegister() {
+        const box = document.getElementById('admin-secret-reg-box');
+        const chevron = document.getElementById('admin-reg-chevron');
+        box.classList.toggle('hidden');
+        chevron.classList.toggle('fa-chevron-down');
+        chevron.classList.toggle('fa-chevron-up');
+    }
+
+    function previewRegisterRole() {
+        const secretInput = (document.getElementById('reg-admin-secret').value || '').trim();
+        const badge = document.getElementById('reg-role-badge-text');
+        const wrapper = badge.parentElement;
+        if (secretInput && secretInput === state.adminSecretCode) {
+            badge.innerText = 'Quản trị viên';
+            wrapper.className = 'w-full bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-xs rounded-xl px-3 py-2.5 flex items-center gap-1.5';
+        } else {
+            badge.innerText = 'Học sinh';
+            wrapper.className = 'w-full bg-emerald-50 border border-emerald-200 text-eco-800 font-extrabold text-xs rounded-xl px-3 py-2.5 flex items-center gap-1.5';
+        }
+    }
+
+    function syncRegisterClassOptions() {
+        const sel = document.getElementById('reg-class-select');
+        if (!sel) return;
+        sel.innerHTML = state.classes.map(c =>
+            `<option value="${c.id}">Lớp ${c.name}</option>`
+        ).join('');
+    }
+
+    function handleLogin(e) {
+        e.preventDefault();
+        const usernameInput = document.getElementById('login-username').value.trim().toLowerCase();
+        const passwordInput = document.getElementById('login-password').value;
+
+        const matchedUser = state.users.find(
+            u => u.username.toLowerCase() === usernameInput && u.password === passwordInput
+        );
+
+        if (!matchedUser) {
+            showToast('Sai tên đăng nhập hoặc mật khẩu xác thực!', 'error');
+            return;
+        }
+
+        completeUserSignIn(matchedUser);
+    }
+
+    // Quản trị viên BẮT BUỘC mở hộp thoại nhập mật khẩu
+    function openAdminAuthModal() {
+        document.getElementById('modal-admin-username').value = 'admin';
+        document.getElementById('modal-admin-password').value = '';
+        document.getElementById('modal-admin-error').classList.add('hidden');
+        document.getElementById('admin-auth-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('modal-admin-password').focus(), 100);
+    }
+
+    function closeAdminAuthModal() {
+        document.getElementById('admin-auth-modal').classList.add('hidden');
+    }
+
+    function handleAdminModalLogin(e) {
+        e.preventDefault();
+        const uname = document.getElementById('modal-admin-username').value.trim().toLowerCase();
+        const pwd = document.getElementById('modal-admin-password').value;
+        const errBox = document.getElementById('modal-admin-error');
+
+        const adminUser = state.users.find(
+            u => u.role === 'admin' && u.username.toLowerCase() === uname && u.password === pwd
+        );
+
+        if (!adminUser) {
+            errBox.classList.remove('hidden');
+            showToast('Xác thực Quản trị viên thất bại! Sai mật khẩu.', 'error');
+            return;
+        }
+
+        errBox.classList.add('hidden');
+        closeAdminAuthModal();
+        completeUserSignIn(adminUser);
+    }
+
+    function handleRegister(e) {
+        e.preventDefault();
+        const fullName = document.getElementById('reg-fullname').value.trim();
+        const classId = document.getElementById('reg-class-select').value || (state.classes[0]?.id || 'cls_9_1');
+        const username = document.getElementById('reg-username').value.trim();
+        const password = document.getElementById('reg-password').value;
+        const secretInput = (document.getElementById('reg-admin-secret').value || '').trim();
+
+        if (!fullName || !username || password.length < 4) {
+            showToast('Vui lòng điền đầy đủ thông tin đăng ký!', 'error');
+            return;
+        }
+
+        if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+            showToast(`Tên đăng nhập "${username}" đã tồn tại, vui lòng chọn tên khác!`, 'error');
+            return;
+        }
+
+        let assignedRole = 'student';
+        if (secretInput.length > 0) {
+            if (secretInput === state.adminSecretCode) {
+                assignedRole = 'admin';
+            } else {
+                showToast('Mã bảo mật Quản trị viên không chính xác! Tài khoản không được cấp quyền Quản trị.', 'error');
+                return;
+            }
+        }
+
+        const newUser = {
+            id: 'usr_' + Date.now(),
+            username,
+            password,
+            fullName,
+            role: assignedRole,
+            classId,
+            personalPoints: 0,
+            personalActions: 0
+        };
+
+        state.users.push(newUser);
+        document.getElementById('register-form').reset();
+        previewRegisterRole();
+        completeUserSignIn(newUser);
+        showToast(assignedRole === 'admin'
+            ? `Đã tạo tài khoản Quản trị viên cho ${fullName}!`
+            : `Đăng ký thành công tài khoản Học sinh: ${fullName}!`);
+    }
+
+    function completeUserSignIn(user) {
+        state.currentUserId = user.id;
+        if (user.classId && state.classes.some(c => c.id === user.classId)) {
+            state.activeShopClassId = user.classId;
+        }
+        saveAppState();
+        renderSessionView();
+        showToast(user.role === 'admin'
+            ? `Xác thực thành công: Quản trị viên ${user.fullName}`
+            : `Xin chào Học sinh ${user.fullName}`);
+    }
+
+    function handleLogout() {
+        state.currentUserId = null;
+        saveAppState();
+        document.getElementById('login-form').reset();
+        document.getElementById('home-student-input').value = '';
+        renderSessionView();
+        showToast('Đã đăng xuất an toàn khỏi hệ thống.');
+    }
+
+    function renderSessionView() {
+        const user = getCurrentUser();
+        const authScreen = document.getElementById('auth-screen');
+        const appShell = document.getElementById('app-shell');
+
+        if (!user) {
+            authScreen.classList.remove('hidden');
+            appShell.classList.add('hidden');
+            syncRegisterClassOptions();
+            return;
+        }
+
+        authScreen.classList.add('hidden');
+        appShell.classList.remove('hidden');
+        switchTab('home');
+        renderAllUI();
+    }
+
+    // =========================================================
+    // ĐIỀU HƯỚNG TAB & THÔNG BÁO TOAST
+    // =========================================================
+    function switchTab(tabName) {
+        document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+        const activeSection = document.getElementById(`tab-${tabName}`);
+        if (activeSection) activeSection.classList.remove('hidden');
+
+        document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+            if (btn.getAttribute('data-tab') === tabName) {
+                btn.classList.remove('text-slate-500', 'font-medium');
+                btn.classList.add('text-eco-600', 'bg-eco-50', 'font-bold');
+            } else {
+                btn.classList.add('text-slate-500', 'font-medium');
+                btn.classList.remove('text-eco-600', 'bg-eco-50', 'font-bold');
+            }
+        });
+    }
+
+    function switchSubTabLearn(subTab) {
+        const profilePane = document.getElementById('learn-profile-pane');
+        const quizPane = document.getElementById('learn-quiz-pane');
+        const profileBtn = document.getElementById('subtab-profile-btn');
+        const quizBtn = document.getElementById('subtab-quiz-btn');
+
+        if (subTab === 'profile') {
+            profilePane.classList.remove('hidden');
+            quizPane.classList.add('hidden');
+            profileBtn.className = 'py-2 text-xs font-extrabold rounded-xl bg-eco-600 text-white transition flex items-center justify-center gap-1.5';
+            quizBtn.className = 'py-2 text-xs font-bold rounded-xl text-slate-600 hover:text-eco-700 transition flex items-center justify-center gap-1.5';
+        } else {
+            quizPane.classList.remove('hidden');
+            profilePane.classList.add('hidden');
+            quizBtn.className = 'py-2 text-xs font-extrabold rounded-xl bg-eco-600 text-white transition flex items-center justify-center gap-1.5';
+            profileBtn.className = 'py-2 text-xs font-bold rounded-xl text-slate-600 hover:text-eco-700 transition flex items-center justify-center gap-1.5';
+        }
+    }
+
+    function showToast(msg, variant = 'success') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const style = variant === 'success'
+            ? 'bg-slate-900 text-white border-emerald-400'
+            : 'bg-red-600 text-white border-red-200';
+        const icon = variant === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-triangle-exclamation text-white';
+
+        el.className = `${style} border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2.5 transition-all duration-300`;
+        el.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${msg}</span>`;
+        container.appendChild(el);
+
+        setTimeout(() => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(-8px)';
+            setTimeout(() => el.remove(), 300);
+        }, 3200);
+    }
+
+    // =========================================================
+    // ĐỒNG BỘ GIAO DIỆN TOÀN ỨNG DỤNG THEO PHÂN QUYỀN
+    // =========================================================
+    function renderAllUI() {
+        const user = getCurrentUser();
+        if (!user) return;
+
+        const userClass = state.classes.find(c => c.id === user.classId);
+        const classLabel = userClass ? `Lớp ${userClass.name}` : 'Toàn trường';
+        const isAdmin = user.role === 'admin';
+
+        // Cập nhật Header & Nút Reset (Ẩn hoàn toàn với học sinh)
+        const roleBadge = document.getElementById('header-role-badge');
+        const resetBtn = document.getElementById('header-reset-btn');
+        if (isAdmin) {
+            roleBadge.innerHTML = `<i class="fa-solid fa-shield-halved mr-0.5"></i> Quản trị viên`;
+            roleBadge.className = 'text-[9px] font-extrabold uppercase bg-amber-400 text-slate-900 px-1.5 py-0.5 rounded shrink-0';
+            resetBtn.classList.remove('hidden');
+        } else {
+            roleBadge.innerText = 'Học sinh';
+            roleBadge.className = 'text-[9px] font-extrabold uppercase bg-white/25 text-white px-1.5 py-0.5 rounded shrink-0';
+            resetBtn.classList.add('hidden');
+        }
+
+        document.getElementById('header-user-subtitle').innerText = isAdmin
+            ? `${user.fullName} • Đã xác thực`
+            : `${user.fullName} • ${classLabel}`;
+        document.getElementById('header-avatar-initials').innerText = getInitials(user.fullName);
+
+        // Điền sẵn tên người nộp rác ở Trang chủ & khóa ghi nhận điểm với Học sinh
+        const studentInput = document.getElementById('home-student-input');
+        studentInput.value = user.fullName;
+
+        const wasteForm = document.getElementById('waste-form');
+        let studentPointNotice = document.getElementById('student-point-readonly-notice');
+        if (!studentPointNotice && wasteForm && wasteForm.parentElement) {
+            studentPointNotice = document.createElement('div');
+            studentPointNotice.id = 'student-point-readonly-notice';
+            studentPointNotice.className = 'mb-3 p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 flex items-center gap-2';
+            studentPointNotice.innerHTML = `<i class="fa-solid fa-lock text-slate-500 shrink-0"></i><span><strong>Chỉ xem điểm:</strong> Học sinh không được ghi nhận điểm. Chỉ Quản trị viên mới được ghi nhận điểm.</span>`;
+            wasteForm.parentElement.insertBefore(studentPointNotice, wasteForm);
+        }
+
+        const wasteSubmitBtn = wasteForm ? wasteForm.querySelector('button[type="submit"]') : null;
+        if (!isAdmin) {
+            if (studentPointNotice) studentPointNotice.classList.remove('hidden');
+            if (wasteSubmitBtn) {
+                wasteSubmitBtn.disabled = true;
+                wasteSubmitBtn.className = 'w-full py-3 bg-slate-200 text-slate-500 font-bold text-sm rounded-xl cursor-not-allowed flex items-center justify-center gap-2';
+                wasteSubmitBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Học sinh không được ghi nhận điểm (Chỉ Admin)`;
+            }
+        } else {
+            if (studentPointNotice) studentPointNotice.classList.add('hidden');
+            if (wasteSubmitBtn) {
+                wasteSubmitBtn.disabled = false;
+                wasteSubmitBtn.className = 'w-full py-3 bg-eco-600 hover:bg-eco-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-200 transition flex items-center justify-center gap-2';
+                wasteSubmitBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> Ghi Nhận & Cộng Điểm Cho Lớp`;
+            }
+        }
+
+        const quizClaimBtn = document.getElementById('quiz-claim-btn');
+        if (quizClaimBtn) {
+            if (!isAdmin) {
+                quizClaimBtn.classList.add('hidden');
+                quizClaimBtn.disabled = true;
+            } else {
+                quizClaimBtn.classList.remove('hidden');
+            }
+        }
+
+        // Thống kê toàn trường
+        const totalPoints = state.classes.reduce((acc, c) => acc + c.points, 0);
+        const totalWeight = state.classes.reduce((acc, c) => acc + c.weight, 0);
+        const totalCo2 = state.classes.reduce((acc, c) => acc + c.co2, 0);
+
+        document.getElementById('home-class-count-badge').innerText = `${state.classes.length} lớp`;
+        document.getElementById('stat-total-points').innerText = totalPoints.toLocaleString('vi-VN');
+        document.getElementById('stat-total-weight').innerText = totalWeight.toFixed(1);
+        document.getElementById('stat-total-co2').innerText = totalCo2.toFixed(1);
+
+        syncAllClassSelectors();
+        renderActivityFeed();
+        renderClassCards();
+        renderLeaderboard();
+        renderShopView();
+        renderProfilePane();
+    }
+
+    function syncAllClassSelectors() {
+        const user = getCurrentUser();
+        const isAdmin = user && user.role === 'admin';
+        const selectors = ['home-class-select', 'shop-class-select', 'quiz-class-select', 'edit-profile-class'];
+
+        selectors.forEach(selId => {
+            const el = document.getElementById(selId);
+            if (!el) return;
+            const prevVal = el.value;
+            if (state.classes.length === 0) {
+                el.innerHTML = `<option value="">-- Chưa có lớp --</option>`;
+                return;
+            }
+            el.innerHTML = state.classes.map(c =>
+                `<option value="${c.id}">Lớp ${c.name} (${c.points} đ)</option>`
+            ).join('');
+
+            if (!isAdmin && user && user.classId && state.classes.some(c => c.id === user.classId)) {
+                el.value = user.classId;
+                if (selId === 'home-class-select' || selId === 'shop-class-select' || selId === 'quiz-class-select') {
+                    el.disabled = true;
+                }
+            } else {
+                el.disabled = false;
+                if (selId === 'shop-class-select' && state.classes.some(c => c.id === state.activeShopClassId)) {
+                    el.value = state.activeShopClassId;
+                } else if (prevVal && state.classes.some(c => c.id === prevVal)) {
+                    el.value = prevVal;
+                } else if (user && user.classId && state.classes.some(c => c.id === user.classId)) {
+                    el.value = user.classId;
+                }
+            }
+        });
+
+        const lockHint = document.getElementById('home-class-lock-hint');
+        if (lockHint) {
+            if (!isAdmin) lockHint.classList.remove('hidden');
+            else lockHint.classList.add('hidden');
+        }
+    }
+
+    // =========================================================
+    // 1. TRANG CHỦ: GHI NHẬN THU GOM RÁC & HOẠT ĐỘNG THỜI GIAN THỰC
+    // =========================================================
+    function selectWasteCard(radio) {
+        document.querySelectorAll('.waste-option').forEach(card => {
+            card.classList.remove('border-eco-500', 'bg-eco-50/70');
+            card.classList.add('border-slate-200', 'bg-white');
+        });
+        radio.parentElement.classList.remove('border-slate-200', 'bg-white');
+        radio.parentElement.classList.add('border-eco-500', 'bg-eco-50/70');
+        updateLivePreview();
+    }
+
+    function updateLivePreview() {
+        const selected = document.querySelector('input[name="wasteCategory"]:checked');
+        const weight = parseFloat(document.getElementById('home-weight-input').value) || 0;
+        const rate = parseFloat(selected.getAttribute('data-rate'));
+        const co2Factor = parseFloat(selected.getAttribute('data-co2'));
+
+        const points = Math.round(weight * rate);
+        const co2 = (weight * co2Factor).toFixed(2);
+
+        document.getElementById('preview-points').innerText = `+${points} Điểm Xanh`;
+        document.getElementById('preview-co2').innerText = `Giảm ${co2} kg CO₂`;
+    }
+
+    function handleWasteSubmit(e) {
+        e.preventDefault();
+        if (!requireAdminPointRecording()) return;
+        const user = getCurrentUser();
+        const isAdmin = user && user.role === 'admin';
+        const classId = isAdmin
+            ? document.getElementById('home-class-select').value
+            : (user ? user.classId : document.getElementById('home-class-select').value);
+
+        const cls = state.classes.find(c => c.id === classId);
+        if (!cls) {
+            showToast('Không tìm thấy lớp học hợp lệ!', 'error');
+            return;
+        }
+
+        const selected = document.querySelector('input[name="wasteCategory"]:checked');
+        const label = selected.getAttribute('data-label');
+        const rate = parseFloat(selected.getAttribute('data-rate'));
+        const co2Factor = parseFloat(selected.getAttribute('data-co2'));
+        const weight = parseFloat(document.getElementById('home-weight-input').value) || 0;
+        const studentInput = document.getElementById('home-student-input').value.trim();
+
+        if (weight <= 0) return;
+
+        const earnedPoints = Math.round(weight * rate);
+        const savedCo2 = parseFloat((weight * co2Factor).toFixed(2));
+        const nowTs = Date.now();
+
+        cls.points += earnedPoints;
+        cls.weight = parseFloat((cls.weight + weight).toFixed(2));
+        cls.co2 = parseFloat((cls.co2 + savedCo2).toFixed(2));
+
+        if (user) {
+            user.personalPoints = (user.personalPoints || 0) + earnedPoints;
+            user.personalActions = (user.personalActions || 0) + 1;
+        }
+
+        state.activities.unshift({
+            id: 'act_' + nowTs,
+            type: 'collect',
+            className: cls.name,
+            detail: `${label} (${weight} kg)`,
+            student: studentInput || (user ? user.fullName : `Đại diện lớp ${cls.name}`),
+            points: `+${earnedPoints} đ`,
+            timestamp: nowTs
+        });
+
+        saveAppState();
+        renderAllUI();
+
+        document.getElementById('home-weight-input').value = '1.0';
+        updateLivePreview();
+        showToast(`Đã cộng +${earnedPoints} Điểm Xanh cho Lớp ${cls.name}!`);
+    }
+
+    function renderActivityFeed() {
+        const list = document.getElementById('activity-feed-list');
+        if (state.activities.length === 0) {
+            list.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Chưa có hoạt động nào.</p>`;
+            return;
+        }
+        list.innerHTML = state.activities.slice(0, 6).map(act => {
+            const isCollect = act.type === 'collect';
+            const badgeClass = isCollect ? 'bg-eco-100 text-eco-700' : 'bg-amber-100 text-amber-700';
+            const pointClass = isCollect ? 'text-eco-600' : 'text-amber-600';
+            const tsAttr = typeof act.timestamp === 'number' ? `data-realtime-ts="${act.timestamp}"` : '';
+            const timeLabel = formatRealtimeActivityLabel(act);
+
+            return `
+                <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl border border-slate-100">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="px-2 py-1 ${badgeClass} font-extrabold text-xs rounded-lg shrink-0">${act.className}</span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-slate-800 truncate">${act.detail}</div>
+                            <div class="text-[10px] text-slate-500 truncate">${act.student}</div>
+                            <div class="text-[10px] text-slate-400 font-medium mt-0.5 flex items-center gap-1">
+                                <i class="fa-regular fa-clock text-[9px] text-eco-600"></i>
+                                <span ${tsAttr}>${timeLabel}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="text-xs font-extrabold ${pointClass} shrink-0 ml-2">${act.points}</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // =========================================================
+    // 2. TAB LỚP HỌC (KHÓA CHẶT QUYỀN QUẢN TRỊ VỚI HỌC SINH)
+    // =========================================================
+    function handleCreateClass(e) {
+        e.preventDefault();
+        if (!requireAdminPermission()) return;
+
+        const nameInput = document.getElementById('input-class-name');
+        const className = nameInput.value.trim().toUpperCase();
+        const grade = document.getElementById('input-class-grade').value;
+        const students = parseInt(document.getElementById('input-class-students').value) || 40;
+        const teacher = document.getElementById('input-class-teacher').value.trim();
+
+        if (!className || !teacher) return;
+
+        if (state.classes.some(c => c.name.toUpperCase() === className)) {
+            showToast(`Lớp ${className} đã tồn tại trong danh sách!`, 'error');
+            return;
+        }
+
+        const newClass = {
+            id: 'cls_' + Date.now(),
+            name: className,
+            grade: grade,
+            students: students,
+            teacher: teacher,
+            points: 0,
+            weight: 0,
+            co2: 0
+        };
+
+        state.classes.push(newClass);
+        saveAppState();
+        renderAllUI();
+
+        nameInput.value = '';
+        document.getElementById('input-class-teacher').value = '';
+        showToast(`Đã thêm thành công Lớp ${className} (${grade})!`);
+    }
+
+    function openEditClassModal(classId) {
+        if (!requireAdminPermission()) return;
+        const cls = state.classes.find(c => c.id === classId);
+        if (!cls) return;
+        document.getElementById('edit-class-id').value = cls.id;
+        document.getElementById('edit-class-name').value = cls.name;
+        document.getElementById('edit-class-students').value = cls.students;
+        document.getElementById('edit-class-teacher').value = cls.teacher;
+        document.getElementById('edit-class-modal').classList.remove('hidden');
+    }
+
+    function closeEditClassModal() {
+        document.getElementById('edit-class-modal').classList.add('hidden');
+    }
+
+    function handleSaveEditClass(e) {
+        e.preventDefault();
+        if (!requireAdminPermission()) return;
+
+        const classId = document.getElementById('edit-class-id').value;
+        const newName = document.getElementById('edit-class-name').value.trim().toUpperCase();
+        const newStudents = parseInt(document.getElementById('edit-class-students').value) || 40;
+        const newTeacher = document.getElementById('edit-class-teacher').value.trim();
+
+        const cls = state.classes.find(c => c.id === classId);
+        if (!cls || !newName || !newTeacher) return;
+
+        if (state.classes.some(c => c.id !== classId && c.name.toUpperCase() === newName)) {
+            showToast(`Tên lớp ${newName} đã được sử dụng!`, 'error');
+            return;
+        }
+
+        cls.name = newName;
+        cls.students = newStudents;
+        cls.teacher = newTeacher;
+
+        saveAppState();
+        renderAllUI();
+        closeEditClassModal();
+        showToast(`Đã cập nhật thông tin Lớp ${newName}!`);
+    }
+
+    function openAdjustPointsModal(classId) {
+        if (!requireAdminPermission()) return;
+        const cls = state.classes.find(c => c.id === classId);
+        if (!cls) return;
+        document.getElementById('adjust-class-id').value = cls.id;
+        document.getElementById('adjust-modal-class-name').innerText = `Lớp ${cls.name}`;
+        document.getElementById('adjust-points-delta').value = '10';
+        document.getElementById('adjust-points-reason').value = 'Thưởng thi đua tuần xanh';
+        document.getElementById('adjust-points-modal').classList.remove('hidden');
+    }
+
+    function closeAdjustPointsModal() {
+        document.getElementById('adjust-points-modal').classList.add('hidden');
+    }
+
+    function setAdjustDelta(val) {
+        document.getElementById('adjust-points-delta').value = val;
+    }
+
+    function handleAdjustPointsSubmit(e) {
+        e.preventDefault();
+        if (!requireAdminPermission()) return;
+
+        const classId = document.getElementById('adjust-class-id').value;
+        const delta = parseInt(document.getElementById('adjust-points-delta').value) || 0;
+        const reason = document.getElementById('adjust-points-reason').value.trim() || 'Điều chỉnh điểm bởi Quản trị viên';
+
+        const cls = state.classes.find(c => c.id === classId);
+        if (!cls || delta === 0) return;
+
+        const nowTs = Date.now();
+        cls.points = Math.max(0, cls.points + delta);
+        const sign = delta > 0 ? `+${delta} đ` : `${delta} đ`;
+
+        state.activities.unshift({
+            id: 'act_' + nowTs,
+            type: delta > 0 ? 'collect' : 'redeem',
+            className: cls.name,
+            detail: reason,
+            student: `Admin: ${getCurrentUser().fullName}`,
+            points: sign,
+            timestamp: nowTs
+        });
+
+        saveAppState();
+        renderAllUI();
+        closeAdjustPointsModal();
+        showToast(`Đã điều chỉnh ${sign} cho Lớp ${cls.name}!`);
+    }
+
+    function setGradeFilter(grade) {
+        activeGradeFilter = grade;
+        document.querySelectorAll('.grade-pill').forEach(pill => {
+            if (pill.getAttribute('data-grade') === grade) {
+                pill.className = 'grade-pill px-3 py-1.5 rounded-full text-xs font-bold bg-eco-600 text-white shrink-0 transition';
+            } else {
+                pill.className = 'grade-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 shrink-0 transition';
+            }
+        });
+        renderClassCards();
+    }
+
+    function openDeleteModal(classId) {
+        if (!requireAdminPermission()) return;
+        const cls = state.classes.find(c => c.id === classId);
+        if (!cls) return;
+        pendingDeleteClassId = classId;
+        document.getElementById('delete-modal-class-name').innerText = `Lớp ${cls.name}`;
+        document.getElementById('delete-class-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+        pendingDeleteClassId = null;
+        document.getElementById('delete-class-modal').classList.add('hidden');
+    }
+
+    document.getElementById('confirm-delete-class-btn').addEventListener('click', () => {
+        if (!requireAdminPermission() || !pendingDeleteClassId) return;
+        const target = state.classes.find(c => c.id === pendingDeleteClassId);
+        state.classes = state.classes.filter(c => c.id !== pendingDeleteClassId);
+        if (state.activeShopClassId === pendingDeleteClassId && state.classes.length > 0) {
+            state.activeShopClassId = state.classes[0].id;
+        }
+        saveAppState();
+        renderAllUI();
+        closeDeleteModal();
+        if (target) showToast(`Đã xóa Lớp ${target.name} khỏi hệ thống.`);
+    });
+
+    function renderClassCards() {
+        const user = getCurrentUser();
+        const isAdmin = user && user.role === 'admin';
+
+        const banner = document.getElementById('class-permission-banner');
+        const addCard = document.getElementById('admin-add-class-card');
+        if (isAdmin) {
+            banner.className = 'rounded-2xl p-3.5 border bg-amber-50 border-amber-200 flex items-center gap-3';
+            banner.innerHTML = `
+                <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="text-xs text-amber-900">
+                    <div class="font-extrabold">Quản trị viên (Đã xác thực mật khẩu)</div>
+                    <div class="text-[11px] text-amber-700 mt-0.5">Toàn quyền thêm lớp mới, sửa tên lớp (9/1 – 9/6), điều chỉnh điểm và xóa lớp.</div>
+                </div>
+            `;
+            addCard.classList.remove('hidden');
+            document.getElementById('class-mode-label').innerHTML = `<i class="fa-solid fa-unlock text-amber-600 mr-1"></i> Toàn quyền Admin`;
+        } else {
+            banner.className = 'rounded-2xl p-3.5 border bg-slate-100 border-slate-200 flex items-center gap-3';
+            banner.innerHTML = `
+                <div class="w-9 h-9 rounded-xl bg-slate-700 text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div class="text-xs text-slate-800">
+                    <div class="font-extrabold">Chế độ Chỉ xem (Tài khoản Học sinh)</div>
+                    <div class="text-[11px] text-slate-600 mt-0.5">Chỉ Quản trị viên có mật khẩu mới được thêm, sửa, xóa lớp hoặc điều chỉnh điểm.</div>
+                </div>
+            `;
+            addCard.classList.add('hidden');
+            document.getElementById('class-mode-label').innerHTML = `<i class="fa-solid fa-lock text-slate-400 mr-1"></i> Chỉ xem`;
+        }
+
+        const query = (document.getElementById('class-search-input').value || '').trim().toLowerCase();
+        const filtered = state.classes.filter(c => {
+            const matchGrade = activeGradeFilter === 'Tất cả' || c.grade === activeGradeFilter;
+            const matchQuery = c.name.toLowerCase().includes(query) || c.teacher.toLowerCase().includes(query);
+            return matchGrade && matchQuery;
+        });
+
+        document.getElementById('filtered-class-count').innerText = filtered.length;
+        const grid = document.getElementById('classes-list-grid');
+
+        if (filtered.length === 0) {
+            grid.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200">Không tìm thấy lớp học phù hợp.</div>`;
+            return;
+        }
+
+        grid.innerHTML = filtered.map(c => {
+            const isMyClass = user && user.classId === c.id;
+            const actionButtons = isAdmin
+                ? `
+                    <button onclick="openAdjustPointsModal('${c.id}')" class="flex-1 py-1.5 bg-eco-50 hover:bg-eco-100 text-eco-700 font-bold text-[11px] rounded-lg transition">
+                        <i class="fa-solid fa-sliders"></i> +/- Điểm
+                    </button>
+                    <button onclick="openEditClassModal('${c.id}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg transition" title="Sửa lớp">
+                        <i class="fa-solid fa-pen"></i> Sửa
+                    </button>
+                    <button onclick="openDeleteModal('${c.id}')" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold rounded-lg transition" title="Xóa lớp">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                `
+                : isMyClass
+                    ? `
+                        <div class="w-full py-1 text-center text-[11px] font-semibold text-slate-500 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-lock text-[10px]"></i> Lớp của bạn • Học sinh không được ghi nhận điểm
+                        </div>
+                    `
+                    : `
+                        <div class="w-full py-1 text-center text-[11px] font-semibold text-slate-400 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-lock text-[10px]"></i> Chỉ Quản trị viên mới được chỉnh sửa lớp này
+                        </div>
+                    `;
+
+            return `
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${isMyClass ? 'border-eco-400 ring-1 ring-eco-200' : 'border-slate-100'} space-y-2.5">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-eco-600 to-teal-600 text-white font-extrabold text-sm flex items-center justify-center shadow-xs shrink-0">
+                                ${c.name}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <h4 class="font-bold text-slate-800 text-sm">Lớp ${c.name}</h4>
+                                    <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">${c.grade}</span>
+                                    ${isMyClass ? '<span class="text-[9px] font-extrabold bg-eco-100 text-eco-700 px-1.5 py-0.5 rounded">Lớp của tôi</span>' : ''}
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-0.5">${c.teacher}</p>
+                                <p class="text-[10px] text-slate-400">Sĩ số: ${c.students} HS • Thu gom: ${c.weight.toFixed(1)} kg</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-base font-extrabold text-eco-700">${c.points} đ</div>
+                            <div class="text-[10px] text-teal-600 font-medium">-${c.co2.toFixed(1)} kg CO₂</div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                        ${actionButtons}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // =========================================================
+    // 3. BẢNG XẾP HẠNG THỜI GIAN THỰC
+    // =========================================================
+    function renderLeaderboard() {
+        const sorted = [...state.classes].sort((a, b) => b.points - a.points);
+        const podium = document.getElementById('leaderboard-podium');
+        const fullList = document.getElementById('leaderboard-full-list');
+
+        const renderPodiumBlock = (cls, rank, heightClass, medalBg, ringClass) => {
+            if (!cls) return `<div></div>`;
+            return `
+                <div class="bg-white rounded-2xl p-2.5 border ${ringClass} shadow-sm flex flex-col items-center justify-end text-center ${heightClass}">
+                    <div class="w-7 h-7 rounded-full ${medalBg} text-white font-extrabold text-xs flex items-center justify-center mb-1 shadow-xs">
+                        ${rank}
+                    </div>
+                    <div class="font-extrabold text-slate-800 text-sm">Lớp ${cls.name}</div>
+                    <div class="text-xs font-extrabold text-eco-600 mt-0.5">${cls.points} đ</div>
+                    <div class="text-[10px] text-slate-400">${cls.weight.toFixed(1)} kg</div>
+                </div>
+            `;
+        };
+
+        podium.innerHTML =
+            renderPodiumBlock(sorted[1], 2, 'h-28', 'bg-slate-400', 'border-slate-200') +
+            renderPodiumBlock(sorted[0], 1, 'h-36 bg-amber-50/40', 'bg-amber-500', 'border-amber-300') +
+            renderPodiumBlock(sorted[2], 3, 'h-24', 'bg-amber-700', 'border-slate-200');
+
+        if (sorted.length === 0) {
+            fullList.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Chưa có dữ liệu xếp hạng.</p>`;
+            return;
+        }
+
+        const maxPoints = Math.max(sorted[0].points, 1);
+
+        fullList.innerHTML = sorted.map((c, index) => {
+            const rank = index + 1;
+            const percent = Math.min(100, Math.round((c.points / maxPoints) * 100));
+            const rankBadge = rank === 1 ? 'bg-amber-500 text-white'
+                : rank === 2 ? 'bg-slate-400 text-white'
+                : rank === 3 ? 'bg-amber-700 text-white'
+                : 'bg-slate-100 text-slate-600';
+
+            return `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-6 h-6 rounded-full ${rankBadge} font-extrabold text-xs flex items-center justify-center">${rank}</span>
+                            <div>
+                                <div class="font-bold text-slate-800 text-xs">Lớp ${c.name} <span class="text-slate-400 font-normal">(${c.grade})</span></div>
+                                <div class="text-[10px] text-slate-500">${c.weight.toFixed(1)} kg rác • Giảm ${c.co2.toFixed(1)} kg CO₂</div>
+                            </div>
+                        </div>
+                        <span class="font-extrabold text-xs text-eco-700">${c.points} điểm</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-eco-500 to-teal-500 rounded-full transition-all duration-500" style="width: ${percent}%"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // =========================================================
+    // 4. CỬA HÀNG ĐỔI QUÀ SINH THÁI THEO LỚP & MÃ CODE VOUCHER
+    // =========================================================
+    function onShopClassChange() {
+        const user = getCurrentUser();
+        if (!user || user.role !== 'admin') {
+            syncAllClassSelectors();
+            return;
+        }
+        state.activeShopClassId = document.getElementById('shop-class-select').value;
+        saveAppState();
+        renderShopView();
+    }
+
+    function copyTextToClipboard(text) {
+        if (!text) return;
+        const tempInput = document.createElement('input');
+        tempInput.value = text;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        tempInput.setSelectionRange(0, 99999);
+        try {
+            document.execCommand('copy');
+            showToast(`Đã sao chép mã nhận quà: ${text}`);
+        } catch (err) {
+            showToast(`Mã nhận quà của lớp: ${text}`);
+        }
+        document.body.removeChild(tempInput);
+    }
+
+    function copyLatestVoucherCode() {
+        const codeEl = document.getElementById('latest-voucher-code');
+        if (!codeEl) return;
+        copyTextToClipboard(codeEl.innerText.trim());
+    }
+
+    function generateRewardVoucherCode(prefix) {
+        const randomDigits = Math.floor(1000 + Math.random() * 9000);
+        return `${prefix || 'EDG-GIFT'}-${randomDigits}`;
+    }
+
+    function renderShopView() {
+        const user = getCurrentUser();
+        const isAdmin = user && user.role === 'admin';
+        const targetClassId = isAdmin ? state.activeShopClassId : (user ? user.classId : state.activeShopClassId);
+        const activeClass = state.classes.find(c => c.id === targetClassId) || state.classes[0];
+
+        const noteEl = document.getElementById('shop-permission-note');
+        if (isAdmin) {
+            noteEl.innerHTML = `<i class="fa-solid fa-shield-halved text-amber-600"></i> Quản trị viên có thể đổi quà hộ bất kỳ lớp nào trong trường.`;
+        } else {
+            noteEl.innerHTML = `<i class="fa-solid fa-lock text-eco-600"></i> Học sinh chỉ được xem quỹ điểm lớp mình (chỉ Quản trị viên mới được xác nhận đổi quà).`;
+        }
+
+        const currentBalance = activeClass ? activeClass.points : 0;
+
+        if (activeClass) {
+            state.activeShopClassId = activeClass.id;
+            document.getElementById('shop-selected-class-label').innerText = `Lớp ${activeClass.name}`;
+            document.getElementById('shop-available-points').innerText = currentBalance.toLocaleString('vi-VN');
+        } else {
+            document.getElementById('shop-selected-class-label').innerText = 'Chưa có lớp';
+            document.getElementById('shop-available-points').innerText = '0';
+        }
+
+        const grid = document.getElementById('rewards-grid');
+        grid.innerHTML = REWARD_CATALOG.map(item => {
+            const canAfford = currentBalance >= item.cost;
+            const missingPoints = Math.max(0, item.cost - currentBalance);
+            const statusPill = canAfford
+                ? `<span class="text-[10px] font-bold bg-emerald-100 text-eco-700 px-2 py-0.5 rounded-full">Đủ điểm đổi</span>`
+                : `<span class="text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Thiếu ${missingPoints}đ</span>`;
+            const btnClass = !isAdmin
+                ? 'px-2.5 py-1.5 bg-slate-200 text-slate-500 text-[11px] font-bold rounded-lg cursor-not-allowed'
+                : canAfford
+                    ? 'px-2.5 py-1.5 bg-eco-600 hover:bg-eco-700 active:scale-95 text-white text-[11px] font-bold rounded-lg transition'
+                    : 'px-2.5 py-1.5 bg-slate-200 text-slate-500 text-[11px] font-bold rounded-lg transition';
+
+            return `
+                <div class="bg-white rounded-2xl p-3 border ${canAfford ? 'border-emerald-200/80' : 'border-slate-100'} shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-1.5 mb-2">
+                            <div class="w-10 h-10 rounded-xl ${item.badge} flex items-center justify-center text-lg shrink-0">
+                                <i class="fa-solid ${item.icon}"></i>
+                            </div>
+                            ${statusPill}
+                        </div>
+                        <div class="text-[10px] font-mono font-bold text-slate-400 mb-0.5">${item.codePrefix}</div>
+                        <h4 class="font-bold text-slate-800 text-xs leading-snug">${item.name}</h4>
+                        <p class="text-[10px] text-slate-500 mt-1 line-clamp-2">${item.desc}</p>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-1">
+                        <span class="font-extrabold text-xs text-eco-700">${item.cost} đ</span>
+                        <button onclick="redeemReward('${item.id}')" class="${btnClass}">
+                            ${isAdmin ? 'Đổi quà' : '<i class="fa-solid fa-lock mr-0.5"></i> Chỉ xem'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        // Cập nhật thẻ Phiếu nhận quà mới nhất
+        const latestCard = document.getElementById('latest-voucher-card');
+        const latestRedemption = state.redemptions.find(r => r.voucherCode);
+        if (latestCard) {
+            if (latestRedemption) {
+                latestCard.classList.remove('hidden');
+                document.getElementById('latest-voucher-title').innerText = `[Lớp ${latestRedemption.className}] ${latestRedemption.itemName}`;
+                document.getElementById('latest-voucher-code').innerText = latestRedemption.voucherCode;
+                const timeEl = document.getElementById('latest-voucher-time');
+                if (typeof latestRedemption.timestamp === 'number') {
+                    timeEl.setAttribute('data-realtime-ts', String(latestRedemption.timestamp));
+                } else {
+                    timeEl.removeAttribute('data-realtime-ts');
+                }
+                timeEl.innerText = formatRealtimeActivityLabel(latestRedemption);
+            } else {
+                latestCard.classList.add('hidden');
+            }
+        }
 
         const historyEl = document.getElementById('redemption-history-list');
         if (state.redemptions.length === 0) {
             historyEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Chưa có lịch sử đổi quà.</p>`;
         } else {
             historyEl.innerHTML = state.redemptions.slice(0, 6).map(r => {
-                const timeText = r.timestamp ? formatRealtimeActivityTime(r) : (r.time || 'Vừa xong');
-                const codeBadge = r.voucherCode
-                    ? `<span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-eco-800 font-mono font-extrabold text-[10px]"><i class="fa-solid fa-ticket text-eco-600"></i> ${r.voucherCode}</span>`
+                const tsAttr = typeof r.timestamp === 'number' ? `data-realtime-ts="${r.timestamp}"` : '';
+                const timeLabel = formatRealtimeActivityLabel(r);
+                const codeBtn = r.voucherCode
+                    ? `<button type="button" onclick="copyTextToClipboard('${r.voucherCode}')" title="Chạm để sao chép mã code" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-eco-800 font-mono text-[10px] font-extrabold transition"><i class="fa-solid fa-ticket text-[9px]"></i> ${r.voucherCode} <i class="fa-regular fa-copy text-[9px]"></i></button>`
                     : '';
+
                 return `
                     <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl text-xs border border-slate-100">
                         <div class="min-w-0 pr-2">
                             <div class="font-bold text-slate-800 truncate"><span class="text-eco-700">[${r.className}]</span> ${r.itemName}</div>
-                            ${codeBadge}
-                            <div class="text-[10px] text-slate-500 mt-0.5">${timeText}</div>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                ${codeBtn}
+                                <span class="text-[10px] text-slate-500" ${tsAttr}>${timeLabel}</span>
+                            </div>
                         </div>
                         <span class="font-bold text-amber-600 shrink-0">-${r.cost} đ</span>
                     </div>
@@ -114,16 +2331,16 @@
             return;
         }
 
-        cls.points -= item.cost;
         const nowTs = Date.now();
-        const voucherCode = generateRewardVoucherCode(item);
+        const voucherCode = generateRewardVoucherCode(item.codePrefix);
+        cls.points -= item.cost;
 
         state.redemptions.unshift({
             id: 'red_' + nowTs,
             className: cls.name,
             itemName: item.name,
-            voucherCode: voucherCode,
             cost: item.cost,
+            voucherCode: voucherCode,
             timestamp: nowTs
         });
 
@@ -139,168 +2356,347 @@
 
         saveAppState();
         renderAllUI();
-        showToast(`Lớp ${cls.name} đổi "${item.name}" (-${item.cost}đ) • Mã nhận quà: ${voucherCode}`);
+        showToast(`Lớp ${cls.name} đổi "${item.name}" (-${item.cost}đ) • Mã: ${voucherCode}`);
     }
 
-    function formatRealtimeActivityTime(act) {
-        const ts = typeof act.timestamp === 'number' ? act.timestamp : Date.parse(act.timestamp);
-        if (!ts || isNaN(ts)) {
-            return act.time || 'Vừa xong';
-        }
-        const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-        let relativeText = '';
-        if (diffSec < 10) {
-            relativeText = 'Vừa xong';
-        } else if (diffSec < 60) {
-            relativeText = `${diffSec} giây trước`;
-        } else if (diffSec < 3600) {
-            relativeText = `${Math.floor(diffSec / 60)} phút trước`;
-        } else if (diffSec < 86400) {
-            relativeText = `${Math.floor(diffSec / 3600)} giờ trước`;
+    // =========================================================
+    // 5. HỒ SƠ CÁ NHÂN, CÀI ĐẶT BẢO MẬT ADMIN & TRẮC NGHIỆM
+    // =========================================================
+    function renderProfilePane() {
+        const user = getCurrentUser();
+        if (!user) return;
+
+        const cls = state.classes.find(c => c.id === user.classId);
+        const isAdmin = user.role === 'admin';
+
+        document.getElementById('profile-avatar-circle').innerText = getInitials(user.fullName);
+        document.getElementById('profile-display-name').innerText = user.fullName;
+        document.getElementById('profile-display-username').innerText = `@${user.username}`;
+
+        const rolePill = document.getElementById('profile-role-pill');
+        const adminSecurityCard = document.getElementById('admin-security-settings-card');
+
+        if (isAdmin) {
+            rolePill.innerHTML = `<i class="fa-solid fa-shield-halved mr-0.5"></i> Quản trị viên (Đã xác thực)`;
+            rolePill.className = 'text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md';
+            adminSecurityCard.classList.remove('hidden');
+            document.getElementById('edit-admin-secret-code').value = state.adminSecretCode;
         } else {
-            relativeText = `${Math.floor(diffSec / 86400)} ngày trước`;
+            rolePill.innerText = 'Học sinh';
+            rolePill.className = 'text-[10px] font-extrabold bg-emerald-100 text-eco-800 px-2 py-0.5 rounded-md';
+            adminSecurityCard.classList.add('hidden');
         }
-        return `${relativeText} (${formatExactDateTime(ts)})`;
-    }
 
-    function updateRealtimeClockBadge() {
-        const clockText = document.getElementById('realtime-clock-text');
-        if (!clockText) return;
-        const now = new Date();
-        const pad = (n) => String(n).padStart(2, '0');
-        clockText.innerText = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-    }
+        document.getElementById('profile-class-pill').innerText = cls ? `Lớp ${cls.name}` : 'Toàn trường';
+        document.getElementById('profile-user-points').innerText = `${user.personalPoints || 0} đ`;
+        document.getElementById('profile-user-actions').innerText = `${user.personalActions || 0} lần`;
 
-    function renderActivityFeed() {
-        const list = document.getElementById('activity-feed-list');
-        if (state.activities.length === 0) {
-            list.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Chưa có hoạt động nào.</p>`;
-            return;
+        document.getElementById('edit-profile-fullname').value = user.fullName;
+        if (cls) {
+            document.getElementById('edit-profile-class').value = cls.id;
         }
-        list.innerHTML = state.activities.slice(0, 6).map(act => {
-            const isCollect = act.type === 'collect';
-            const badgeClass = isCollect ? 'bg-eco-100 text-eco-700' : 'bg-amber-100 text-amber-700';
-            const pointClass = isCollect ? 'text-eco-600' : 'text-amber-600';
-            const timeLabel = formatRealtimeActivityTime(act);
-            return `
-                <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl border border-slate-100">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="px-2 py-1 ${badgeClass} font-extrabold text-xs rounded-lg shrink-0">${act.className}</span>
-                        <div class="min-w-0">
-                            <div class="text-xs font-bold text-slate-800 truncate">${act.detail}</div>
-                            <div class="text-[10px] text-slate-500 truncate">${act.student} • <span class="text-slate-600 font-medium">${timeLabel}</span></div>
-                        </div>
-                    </div>
-                    <span class="text-xs font-extrabold ${pointClass} shrink-0 ml-2">${act.points}</span>
-                </div>
-            `;
-        }).join('');
     }
-<!-- ... existing code ... -->
-        state.activities.unshift({
-            id: 'act_' + Date.now(),
-            type: delta > 0 ? 'collect' : 'redeem',
-            className: cls.name,
-            detail: reason,
-            student: `Admin: ${getCurrentUser().fullName}`,
-            points: sign,
-            timestamp: Date.now()
-        });
 
+    function handleUpdateProfile(e) {
+        e.preventDefault();
+        const user = getCurrentUser();
+        if (!user) return;
+
+        const newFullName = document.getElementById('edit-profile-fullname').value.trim();
+        const newClassId = document.getElementById('edit-profile-class').value;
+        const newPassword = document.getElementById('edit-profile-password').value;
+
+        if (!newFullName) return;
+
+        user.fullName = newFullName;
+        if (newClassId) {
+            user.classId = newClassId;
+            state.activeShopClassId = newClassId;
+        }
+        if (newPassword && newPassword.length >= 4) {
+            user.password = newPassword;
+        }
+
+        document.getElementById('edit-profile-password').value = '';
         saveAppState();
         renderAllUI();
-        closeAdjustPointsModal();
-        showToast(`Đã điều chỉnh ${sign} cho Lớp ${cls.name}!`);
+        showToast('Đã cập nhật thông tin tài khoản thành công!');
     }
-<!-- ... existing code ... -->
-        const historyEl = document.getElementById('redemption-history-list');
-        if (state.redemptions.length === 0) {
-            historyEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Chưa có lịch sử đổi quà.</p>`;
+
+    function handleUpdateAdminSecret(e) {
+        e.preventDefault();
+        if (!requireAdminPermission()) return;
+        const newSecret = document.getElementById('edit-admin-secret-code').value.trim();
+        if (newSecret.length < 4) {
+            showToast('Mã bảo mật phải có ít nhất 4 ký tự!', 'error');
+            return;
+        }
+        state.adminSecretCode = newSecret;
+        saveAppState();
+        showToast('Đã cập nhật Mã bảo mật Quản trị viên thành công!');
+    }
+
+    function renderQuizQuestion() {
+        const current = ECO_QUIZ_QUESTIONS[quizStep];
+        quizLocked = false;
+
+        document.getElementById('quiz-active-view').classList.remove('hidden');
+        document.getElementById('quiz-completed-view').classList.add('hidden');
+        document.getElementById('quiz-counter').innerText = `Câu ${quizStep + 1} / ${ECO_QUIZ_QUESTIONS.length}`;
+        document.getElementById('quiz-question-text').innerText = current.q;
+        document.getElementById('quiz-explanation-box').classList.add('hidden');
+        document.getElementById('quiz-next-button').classList.add('hidden');
+
+        const optionsList = document.getElementById('quiz-options-list');
+        optionsList.innerHTML = current.options.map((opt, idx) => `
+            <button onclick="submitQuizChoice(${idx})" class="quiz-choice-btn w-full text-left p-3 rounded-xl border-2 border-slate-200 hover:border-eco-400 text-xs font-semibold text-slate-700 transition flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-600 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">${String.fromCharCode(65 + idx)}</span>
+                <span>${opt}</span>
+            </button>
+        `).join('');
+    }
+
+    function submitQuizChoice(chosenIndex) {
+        if (quizLocked) return;
+        quizLocked = true;
+
+        const current = ECO_QUIZ_QUESTIONS[quizStep];
+        const isRight = chosenIndex === current.correct;
+        if (isRight) quizScore += 1;
+
+        const btns = document.querySelectorAll('.quiz-choice-btn');
+        btns.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (idx === current.correct) {
+                btn.classList.remove('border-slate-200');
+                btn.classList.add('border-eco-500', 'bg-eco-50', 'text-eco-800');
+            } else if (idx === chosenIndex && !isRight) {
+                btn.classList.remove('border-slate-200');
+                btn.classList.add('border-red-400', 'bg-red-50', 'text-red-800');
+            }
+        });
+
+        const expBox = document.getElementById('quiz-explanation-box');
+        expBox.classList.remove('hidden', 'bg-eco-50', 'text-eco-800', 'bg-amber-50', 'text-amber-800');
+        if (isRight) {
+            expBox.classList.add('bg-eco-50', 'text-eco-800');
+            expBox.innerHTML = `<strong><i class="fa-solid fa-circle-check"></i> Chính xác!</strong> ${current.explain}`;
         } else {
-            historyEl.innerHTML = state.redemptions.slice(0, 6).map(r => {
-                const timeText = r.timestamp ? formatRealtimeActivityTime(r) : (r.time || 'Vừa xong');
-                return `
-                    <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl text-xs">
-                        <div class="min-w-0 pr-2">
-                            <div class="font-bold text-slate-800 truncate"><span class="text-eco-700">[${r.className}]</span> ${r.itemName}</div>
-                            <div class="text-[10px] text-slate-500">${timeText}</div>
-                        </div>
-                        <span class="font-bold text-amber-600 shrink-0">-${r.cost} đ</span>
-                    </div>
-                `;
-            }).join('');
+            expBox.classList.add('bg-amber-50', 'text-amber-800');
+            expBox.innerHTML = `<strong><i class="fa-solid fa-lightbulb"></i> Chưa đúng rồi!</strong> ${current.explain}`;
+        }
+
+        const nextBtn = document.getElementById('quiz-next-button');
+        nextBtn.classList.remove('hidden');
+        nextBtn.innerHTML = quizStep === ECO_QUIZ_QUESTIONS.length - 1
+            ? `Xem kết quả & Nhận thưởng <i class="fa-solid fa-trophy ml-1"></i>`
+            : `Câu tiếp theo <i class="fa-solid fa-arrow-right ml-1"></i>`;
+    }
+
+    function handleNextQuestion() {
+        if (quizStep < ECO_QUIZ_QUESTIONS.length - 1) {
+            quizStep += 1;
+            renderQuizQuestion();
+        } else {
+            document.getElementById('quiz-active-view').classList.add('hidden');
+            document.getElementById('quiz-completed-view').classList.remove('hidden');
+            document.getElementById('quiz-summary-text').innerText =
+                `Bạn đã trả lời đúng ${quizScore}/${ECO_QUIZ_QUESTIONS.length} câu hỏi về Kinh tế tuần hoàn & Phân loại rác!`;
+            const claimBtn = document.getElementById('quiz-claim-btn');
+            claimBtn.disabled = false;
+            claimBtn.classList.remove('opacity-50');
+            quizBonusClaimed = false;
         }
     }
 
-    function redeemReward(rewardId) {
+    function claimQuizBonus() {
+        if (quizBonusClaimed) return;
         if (!requireAdminPointRecording()) return;
         const user = getCurrentUser();
         const isAdmin = user && user.role === 'admin';
-        const targetClassId = isAdmin ? state.activeShopClassId : (user ? user.classId : null);
-        const cls = state.classes.find(c => c.id === targetClassId);
+        const classId = isAdmin
+            ? document.getElementById('quiz-class-select').value
+            : (user ? user.classId : document.getElementById('quiz-class-select').value);
 
+        const cls = state.classes.find(c => c.id === classId);
         if (!cls) {
-            showToast('Không tìm thấy quỹ lớp hợp lệ để đổi quà!', 'error');
-            return;
-        }
-        const item = REWARD_CATALOG.find(r => r.id === rewardId);
-        if (!item) return;
-
-        if (cls.points < item.cost) {
-            showToast(`Lớp ${cls.name} cần thêm ${item.cost - cls.points} Điểm Xanh để đổi "${item.name}"!`, 'error');
+            showToast('Vui lòng chọn lớp nhận điểm thưởng!', 'error');
             return;
         }
 
-        cls.points -= item.cost;
         const nowTs = Date.now();
-        state.redemptions.unshift({
-            id: 'red_' + nowTs,
-            className: cls.name,
-            itemName: item.name,
-            cost: item.cost,
-            timestamp: nowTs
-        });
+        quizBonusClaimed = true;
+        cls.points += 20;
+
+        if (user) {
+            user.personalPoints = (user.personalPoints || 0) + 20;
+            user.personalActions = (user.personalActions || 0) + 1;
+        }
 
         state.activities.unshift({
             id: 'act_' + nowTs,
-            type: 'redeem',
-            className: cls.name,
-            detail: `Đổi quà: ${item.name}`,
-            student: user ? user.fullName : `Tập thể lớp ${cls.name}`,
-            points: `-${item.cost} đ`,
-            timestamp: nowTs
-        });
-
-        saveAppState();
-        renderAllUI();
-        showToast(`Lớp ${cls.name} đã đổi thành công "${item.name}" (-${item.cost}đ)!`);
-    }
-<!-- ... existing code ... -->
-        state.activities.unshift({
-            id: 'act_' + Date.now(),
             type: 'collect',
             className: cls.name,
             detail: `Hoàn thành Eco-Quiz (${quizScore}/${ECO_QUIZ_QUESTIONS.length} câu)`,
             student: user ? user.fullName : `Thành viên lớp ${cls.name}`,
             points: '+20 đ',
-            timestamp: Date.now()
+            timestamp: nowTs
         });
 
         saveAppState();
         renderAllUI();
-<!-- ... existing code ... -->
+
+        const claimBtn = document.getElementById('quiz-claim-btn');
+        claimBtn.disabled = true;
+        claimBtn.classList.add('opacity-50');
+        showToast(`Đã cộng +20 Điểm Xanh từ bài học vào quỹ Lớp ${cls.name}!`);
+    }
+
+    function restartQuiz() {
+        quizStep = 0;
+        quizScore = 0;
+        quizBonusClaimed = false;
+        renderQuizQuestion();
+    }
+
+    // =========================================================
+    // 6. KHÔI PHỤC DỮ LIỆU MẪU (CHỈ QUẢN TRỊ VIÊN)
+    // =========================================================
+    function openResetModal() {
+        if (!requireAdminPermission()) return;
+        document.getElementById('reset-demo-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+        document.getElementById('reset-demo-modal').classList.add('hidden');
+    }
+
+    function confirmResetDemoData() {
+        if (!requireAdminPermission()) return;
+        const fresh = buildDefaultState();
+        fresh.currentUserId = 'usr_admin_demo';
+        state = fresh;
+        saveAppState();
+        renderAllUI();
+        restartQuiz();
+        closeResetModal();
+        showToast('Đã khôi phục dữ liệu mẫu mặc định (Lớp 9/1 – 9/6)!');
+    }
+
+    // =========================================================
+    // 7. HỖ TRỢ PWA (DYNAMIC MANIFEST, INSTALL PROMPT & SERVICE WORKER)
+    // =========================================================
+    let deferredPwaInstallPrompt = null;
+
+    function createSvgAppIconDataUrl() {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><path fill="#ffffff" d="M376 136c-96 0-184 44-224 124-20 40-20 88 4 128 24-28 56-52 96-68-24 24-44 52-56 84 68-12 132-52 168-112 24-40 32-88 12-116z"/></svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function setupPwaEnvironment() {
+        try {
+            const iconUrl = createSvgAppIconDataUrl();
+            const manifestObj = {
+                name: 'EduGreen - Kinh Tế Tuần Hoàn Học Đường',
+                short_name: 'EduGreen',
+                description: 'Ứng dụng quản lý điểm xanh, thu gom tái chế và giáo dục kinh tế tuần hoàn cấp THCS.',
+                start_url: './',
+                scope: './',
+                display: 'standalone',
+                orientation: 'portrait',
+                background_color: '#f0fdf4',
+                theme_color: '#059669',
+                icons: [
+                    { src: iconUrl, sizes: '192x192 512x512', type: 'image/svg+xml', purpose: 'any maskable' },
+                    { src: 'https://cdn-icons-png.flaticon.com/512/2917/2917995.png', sizes: '512x512', type: 'image/png' }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestUrl = URL.createObjectURL(manifestBlob);
+            const manifestLink = document.getElementById('pwa-manifest-link');
+            if (manifestLink) {
+                manifestLink.setAttribute('href', manifestUrl);
+            }
+        } catch (err) {
+            console.warn('Không thể khởi tạo manifest động:', err);
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPwaInstallPrompt = e;
+            const box = document.getElementById('pwa-install-action-box');
+            if (box) box.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredPwaInstallPrompt = null;
+            const box = document.getElementById('pwa-install-action-box');
+            if (box) box.classList.add('hidden');
+            closeInstallAppSheet();
+            showToast('Đã cài đặt ứng dụng EduGreen lên điện thoại!');
+        });
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+            const swCode = `
+                const CACHE_NAME = 'edugreen-pwa-cache-v1';
+                self.addEventListener('install', (event) => {
+                    self.skipWaiting();
+                });
+                self.addEventListener('activate', (event) => {
+                    event.waitUntil(self.clients.claim());
+                });
+                self.addEventListener('fetch', (event) => {
+                    if (event.request.method !== 'GET') return;
+                    event.respondWith(
+                        fetch(event.request).catch(() => caches.match(event.request))
+                    );
+                });
+            `;
+            try {
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swUrl).catch(() => {});
+            } catch (err) {
+                console.warn('Bỏ qua đăng ký Service Worker:', err);
+            }
+        }
+    }
+
+    function openInstallAppSheet() {
+        const box = document.getElementById('pwa-install-action-box');
+        if (box) {
+            if (deferredPwaInstallPrompt) box.classList.remove('hidden');
+            else box.classList.add('hidden');
+        }
+        document.getElementById('install-app-modal').classList.remove('hidden');
+    }
+
+    function closeInstallAppSheet() {
+        document.getElementById('install-app-modal').classList.add('hidden');
+    }
+
+    async function triggerNativeInstallPrompt() {
+        if (!deferredPwaInstallPrompt) {
+            showToast('Vui lòng dùng menu trình duyệt để chọn "Thêm vào màn hình chính".');
+            return;
+        }
+        deferredPwaInstallPrompt.prompt();
+        const choice = await deferredPwaInstallPrompt.userChoice;
+        deferredPwaInstallPrompt = null;
+        const box = document.getElementById('pwa-install-action-box');
+        if (box) box.classList.add('hidden');
+        if (choice && choice.outcome === 'accepted') {
+            closeInstallAppSheet();
+            showToast('Đang thêm EduGreen vào màn hình chính điện thoại...');
+        }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
         setupPwaEnvironment();
+        startRealtimeClockTicker();
         updateLivePreview();
         renderQuizQuestion();
         renderSessionView();
-        updateRealtimeClockBadge();
-        setInterval(() => {
-            updateRealtimeClockBadge();
-            if (getCurrentUser()) {
-                renderActivityFeed();
-            }
-        }, 1000);
     });
 </script>
 </body>
